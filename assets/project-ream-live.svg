@@ -1,62 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="210" viewBox="0 0 1200 210">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#e9f1ff"/>
-    </linearGradient>
     <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#60a5fa"/>
+      <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#60a5fa"/>
     </linearGradient>
+    <style>
+      .title { fill: #0f172a; }
+      .l1 { fill: #1e3a8a; }
+      .l2 { fill: #2563eb; }
+      .muted-stroke { stroke: #64748b; }
+      .doc-line { stroke: #94a3b8; }
+      .track-line { stroke: #2563eb; }
+      .pill-bg { fill: #3b82f6; fill-opacity: 0.1; stroke: #3b82f6; stroke-opacity: 0.5; }
+      .pill-txt { fill: #1d4ed8; }
+      .ring-bg { fill: none; stroke: #3b82f6; stroke-opacity: 0.22; }
+      .ring-txt { fill: #1e3a8a; }
+      .pdf-icon-bg { fill: none; stroke: #2563eb; }
+      @media (prefers-color-scheme: dark) {
+        .title { fill: #f0f6fc; }
+        .l1 { fill: #93c5fd; }
+        .l2 { fill: #60a5fa; }
+        .muted-stroke { stroke: #8b949e; }
+        .doc-line { stroke: #7d8590; }
+        .track-line { stroke: #60a5fa; }
+        .pill-bg { fill: #3b82f6; fill-opacity: 0.16; stroke: #58a6ff; stroke-opacity: 0.55; }
+        .pill-txt { fill: #93c5fd; }
+        .ring-bg { fill: none; stroke: #58a6ff; stroke-opacity: 0.28; }
+        .ring-txt { fill: #c9d1d9; }
+        .pdf-icon-bg { fill: none; stroke: #58a6ff; }
+      }
+    </style>
   </defs>
-  <rect x="1.5" y="1.5" width="1197" height="207" rx="16" fill="url(#bg)" stroke="#60a5fa" stroke-opacity="0.55" stroke-width="2"/>
-  <rect x="1.5" y="1.5" width="9" height="207" rx="4" fill="url(#bar)"/>
-  <text x="40" y="86" fill="#0f1e3d" font-family="'Segoe UI', Consolas, sans-serif" font-size="44" font-weight="700">Ream</text>
-  <rect x="196" y="58" width="152" height="32" rx="16" fill="#dbeafe" stroke="#60a5fa" stroke-opacity="0.8"/>
-  <circle cx="216" cy="74" r="4" fill="#3b82f6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
-  <text x="280" y="79" text-anchor="middle" fill="#1d4ed8" font-family="Consolas, monospace" font-size="13" font-weight="700">WIP · PRIVATE</text>
 
-  <!-- rotating single line: only one visible at a time -->
+  <!-- transparent background: no card fill or solid border -->
+  <text x="8" y="68" class="title" font-family="'Segoe UI', Consolas, sans-serif" font-size="42" font-weight="700">Ream</text>
+  <rect x="158" y="42" width="148" height="30" rx="15" class="pill-bg"/>
+  <circle cx="178" cy="57" r="4" fill="#3b82f6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
+  <text x="242" y="62" text-anchor="middle" class="pill-txt" font-family="Consolas, monospace" font-size="13" font-weight="700">WIP · PRIVATE</text>
+
+  <!-- rotating single line -->
   <g opacity="0">
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.42;0.5;1" dur="10s" repeatCount="indefinite"/>
-    <text x="40" y="150" fill="#1e3a8a" font-family="'Segoe UI', sans-serif" font-size="23" font-weight="600">Word (.docx) to PDF, written in Rust</text>
+    <text x="8" y="124" class="l1" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="600">Word (.docx) to PDF, written in Rust</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.58;0.94;1" dur="10s" repeatCount="indefinite"/>
-    <text x="40" y="150" fill="#2563eb" font-family="Consolas, monospace" font-size="21" font-weight="700">Pure Rust  ·  Single binary</text>
+    <text x="8" y="124" class="l2" font-family="Consolas, monospace" font-size="20" font-weight="700">Pure Rust  ·  Single binary</text>
   </g>
 
-  <!-- conversion stage -->
-  <line x1="640" y1="100" x2="1050" y2="100" stroke="#3b82f6" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5 7"/>
-  <g transform="translate(580 49)">
-    <path d="M0,0 H52 L74,22 V102 H0 Z" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-    <path d="M52,0 V22 H74" fill="none" stroke="#64748b" stroke-width="2"/>
-    <line x1="14" y1="34" x2="58" y2="34" stroke="#94a3b8" stroke-width="3"/>
-    <line x1="14" y1="46" x2="58" y2="46" stroke="#94a3b8" stroke-width="3"/>
+  <!-- conversion pipeline -->
+  <line x1="628" y1="82" x2="1040" y2="82" class="track-line" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="5 7"/>
+
+  <!-- DOCX icon (transparent body) -->
+  <g transform="translate(572 28)">
+    <path d="M0,0 H52 L74,22 V102 H0 Z" fill="none" class="muted-stroke" stroke-width="2"/>
+    <path d="M52,0 V22 H74" fill="none" class="muted-stroke" stroke-width="2"/>
+    <line x1="14" y1="34" x2="58" y2="34" class="doc-line" stroke-width="3"/>
+    <line x1="14" y1="46" x2="58" y2="46" class="doc-line" stroke-width="3"/>
     <rect x="10" y="68" width="56" height="24" rx="4" fill="#2563eb"/>
     <text x="38" y="85" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="12" font-weight="700">DOCX</text>
   </g>
+
+  <!-- moving packets -->
   <g opacity="0">
     <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.6s" repeatCount="indefinite"/>
-    <animateTransform attributeName="transform" type="translate" values="672 91;672 91;995 91;995 91" keyTimes="0;0.08;0.9;1" dur="2.6s" repeatCount="indefinite"/>
-    <rect x="-11" y="-11" width="22" height="22" rx="4" fill="#2563eb"/>
+    <animateTransform attributeName="transform" type="translate" values="662 73;662 73;988 73;988 73" keyTimes="0;0.08;0.9;1" dur="2.6s" repeatCount="indefinite"/>
+    <rect x="-11" y="-11" width="22" height="22" rx="4" fill="#3b82f6"/>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.6s" begin="0.85s" repeatCount="indefinite"/>
-    <animateTransform attributeName="transform" type="translate" values="672 107;672 107;995 107;995 107" keyTimes="0;0.08;0.9;1" dur="2.6s" begin="0.85s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="662 89;662 89;988 89;988 89" keyTimes="0;0.08;0.9;1" dur="2.6s" begin="0.85s" repeatCount="indefinite"/>
     <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#60a5fa"/>
   </g>
-  <circle cx="835" cy="100" r="34" fill="#ffffff" stroke="#bfdbfe" stroke-width="3"/>
-  <circle cx="835" cy="100" r="34" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="60 160">
-    <animateTransform attributeName="transform" type="rotate" from="0 835 100" to="360 835 100" dur="2s" repeatCount="indefinite"/>
+
+  <!-- processing ring -->
+  <circle cx="828" cy="82" r="34" class="ring-bg" stroke-width="2"/>
+  <circle cx="828" cy="82" r="34" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="60 160">
+    <animateTransform attributeName="transform" type="rotate" from="0 828 82" to="360 828 82" dur="2s" repeatCount="indefinite"/>
   </circle>
-  <text x="835" y="105" text-anchor="middle" fill="#1e3a8a" font-family="Consolas, monospace" font-size="13" font-weight="700">RS</text>
-  <g transform="translate(1010 49)">
-    <path d="M0,0 H52 L74,22 V102 H0 Z" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-    <path d="M52,0 V22 H74" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="828" y="87" text-anchor="middle" class="ring-txt" font-family="Consolas, monospace" font-size="13" font-weight="700">RS</text>
+
+  <!-- PDF icon (transparent body) -->
+  <g transform="translate(1002 28)">
+    <path d="M0,0 H52 L74,22 V102 H0 Z" class="pdf-icon-bg" stroke-width="2"/>
+    <path d="M52,0 V22 H74" fill="none" class="pdf-icon-bg" stroke-width="2"/>
     <rect x="10" y="62" width="56" height="28" rx="4" fill="#2563eb"/>
     <text x="38" y="81" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="13" font-weight="700">PDF</text>
   </g>
-  <rect x="640" y="174" width="444" height="6" rx="3" fill="#bfdbfe"/>
-  <rect x="640" y="174" width="0" height="6" rx="3" fill="url(#bar)">
-    <animate attributeName="width" values="0;444;444" keyTimes="0;0.85;1" dur="2.6s" repeatCount="indefinite"/>
+
+  <!-- progress bar -->
+  <rect x="628" y="146" width="448" height="5" rx="2.5" fill="#3b82f6" opacity="0.18"/>
+  <rect x="628" y="146" width="0" height="5" rx="2.5" fill="url(#bar)">
+    <animate attributeName="width" values="0;448;448" keyTimes="0;0.85;1" dur="2.6s" repeatCount="indefinite"/>
   </rect>
 </svg>
