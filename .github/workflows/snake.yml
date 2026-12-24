@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   generate:
@@ -17,31 +17,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate snake SVGs
-        uses: Platane/snk/svg-only@v3
-        with:
-          github_user_name: tanlei888
-          outputs: |
-            dist/github-contribution-grid-snake.svg {"color_snake":"rgb(37,99,235)","color_dots":["rgb(241 245 249)","rgb(219 234 254)","rgb(147 197 253)","rgb(96 165 250)","rgb(37 99 235)"]}
-            dist/github-contribution-grid-snake-dark.svg {"color_snake":"rgb(96,165,250)","color_dots":["rgb(15 23 42)","rgb(30 58 138)","rgb(29 78 216)","rgb(59 130 246)","rgb(96 165 250)"]}
-
-      - name: Clip snake to grid bounds and strip progress bar
-        run: |
-          python3 - <<'PY'
-          import re, glob
-          import xml.etree.ElementTree as ET
-          for p in glob.glob('dist/*.svg'):
-              s = open(p, encoding='utf-8').read()
-              s = re.sub(r'<rect class="u [^>]*>', '', s)
-              s = re.sub(r'viewBox="[^"]+"', 'viewBox="0 0 848 112"', s, count=1)
-              s = re.sub(r'width="880"\s+height="192"', 'width="848" height="112"', s, count=1)
-              s = re.sub(r'(<style>.*?</style>)', r'\1<defs><clipPath id="gc"><rect x="0" y="0" width="848" height="112"/></clipPath></defs><g clip-path="url(#gc)">', s, count=1, flags=re.S)
-              s = s.replace('</svg>', '</g></svg>')
-              ET.fromstring(s)
-              assert len(s) > 10000
-              with open(p, 'w', encoding='utf-8') as f:
-                  f.write(s)
-          PY
+      - name: Generate closed-loop snake SVGs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAKE_USER: tanlei888
+        run: python3 .github/scripts/snake_gen.py
 
       - name: Publish SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
