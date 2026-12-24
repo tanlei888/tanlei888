@@ -38,9 +38,9 @@
   <img src="./assets/project-ream-live.svg" width="100%" alt="Ream - animated DOCX to PDF conversion" />
 </div>
 
-**Ream** — A Word (.docx) to PDF converter written mainly in Rust, aiming to ship as a single binary. Still a work in progress; the repo is currently private.
+**Ream** — A Word (.docx) to PDF converter written mainly in Rust, aiming to ship as a single binary.
 
-一个把 Word（.docx）文档转成 PDF 的工具，主要用 Rust 开发，目标是单文件可执行程序。目前还在做，仓库暂未公开。
+一个把 Word（.docx）文档转成 PDF 的工具，主要用 Rust 开发，目标是单文件可执行程序。
 
 ### Contributions
 
