@@ -69,11 +69,11 @@ def dot_keyframes(index_map, f_eat, bg, color):
             stops.append((t, col))
     stops.sort(key=lambda x: x[0])
     # Merge with clean rounding, last stop at 100%
-    rules = ",".join(f"{round(t*100,4):.4f}%{{fill:{col}}}" for t, col in stops)
+    rules = "".join(f"{round(t*100,4):.4f}%{{fill:{col}}}" for t, col in stops)
     # Ensure animation covers to 100%
     last_col = stops[-1][1]
     if stops[-1][0] < 99.999:
-        rules += f",100%{{fill:{last_col}}}"
+        rules += f"100%{{fill:{last_col}}}"
     return rules, ("animation-timing-function:steps(1,end);")
 
 def build_svg(weeks, out_path, theme):
@@ -135,7 +135,7 @@ def build_svg(weeks, out_path, theme):
             x, y = cyc[(k - j) % N]
             t_pct = round(k * 100.0 / N, 4)
             rules.append(f"{t_pct:.4f}%{{transform:translate({x*16}px,{y*16}px)}}")
-        style += f"@keyframes s{j}{{{','.join(rules)}}}"
+        style += f"@keyframes s{j}{{{''.join(rules)}}}"
         w, off, rx = seg_sizes[j]
         op = round(1.0 - j * 0.09, 2)
         rects.append(f'<rect class="s" style="animation-name:s{j};opacity:{op}" x="{off}" y="{off}" width="{w}" height="{w}" rx="{rx}"/>')
