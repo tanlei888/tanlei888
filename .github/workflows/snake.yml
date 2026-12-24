@@ -25,9 +25,23 @@ jobs:
             dist/github-contribution-grid-snake.svg {"color_snake":"rgb(37,99,235)","color_dots":["rgb(241 245 249)","rgb(219 234 254)","rgb(147 197 253)","rgb(96 165 250)","rgb(37 99 235)"]}
             dist/github-contribution-grid-snake-dark.svg {"color_snake":"rgb(96,165,250)","color_dots":["rgb(15 23 42)","rgb(30 58 138)","rgb(29 78 216)","rgb(59 130 246)","rgb(96 165 250)"]}
 
-      - name: Strip hidden progress bars from snake SVGs
+      - name: Clip snake to grid bounds and strip progress bar
         run: |
-          sed -i 's|<rect class="u [^>]*>||g' dist/*.svg
+          python3 - <<'PY'
+          import re, glob
+          import xml.etree.ElementTree as ET
+          for p in glob.glob('dist/*.svg'):
+              s = open(p, encoding='utf-8').read()
+              s = re.sub(r'<rect class="u [^>]*>', '', s)
+              s = re.sub(r'viewBox="[^"]+"', 'viewBox="0 0 848 112"', s, count=1)
+              s = re.sub(r'width="880"\s+height="192"', 'width="848" height="112"', s, count=1)
+              s = re.sub(r'(<style>.*?</style>)', r'\1<defs><clipPath id="gc"><rect x="0" y="0" width="848" height="112"/></clipPath></defs><g clip-path="url(#gc)">', s, count=1, flags=re.S)
+              s = s.replace('</svg>', '</g></svg>')
+              ET.fromstring(s)
+              assert len(s) > 10000
+              with open(p, 'w', encoding='utf-8') as f:
+                  f.write(s)
+          PY
 
       - name: Publish SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
