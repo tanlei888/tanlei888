@@ -16,7 +16,7 @@
 
 ## 关于我
 
-- 最近主要在做一个叫 Ream 的项目，用 Rust 把 Word 文档转成 PDF；Rust 是这个项目用的语言，不是我唯一的技术栈
+- 最近在做 Ream，一个把 Word 文档转成 PDF 的工具，目前主要用 Rust 写
 - 平时也做网页和一些实用的小工具，维护 [pastpapers.cn](https://pastpapers.cn/)
 - 偶尔会看看开源项目，顺手提 issue 或 PR
 
