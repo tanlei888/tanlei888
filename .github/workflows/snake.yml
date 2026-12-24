@@ -5,9 +5,6 @@ on:
     # Run once every day at 00:00 UTC (08:00 Beijing time)
     - cron: "0 0 * * *"
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -29,7 +26,8 @@ jobs:
             dist/github-contribution-grid-snake-dark.svg {"color_snake":"rgb(251,113,133)","color_dots":["rgb(22 27 34)","rgb(63 21 36)","rgb(127 29 58)","rgb(190 18 60)","rgb(251 113 133)"]}
 
       - name: Strip hidden progress bars from snake SVGs
-        run: python3 -c 'import glob,re; [open(p,"w",encoding="utf-8").write(re.sub(r"<rect class=.u [^>]+>", "", open(p,encoding="utf-8").read())) for p in glob.glob("dist/*.svg")]'
+        run: |
+          sed -i 's|<rect class="u [^>]*>||g' dist/*.svg
 
       - name: Publish SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
