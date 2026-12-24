@@ -23,8 +23,8 @@
   <polygon points="1,1 198,1 178,81 1,81" fill="url(#tag)"/>
   <text x="24" y="33" fill="#fecdd3" font-family="Consolas, monospace" font-size="13" letter-spacing="2">CASE FILE</text>
   <text x="23" y="63" fill="#ffffff" font-family="Consolas, monospace" font-weight="700" font-size="28" letter-spacing="3">03</text>
-  <text x="216" y="52" fill="#f8fafc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="700" font-size="29" letter-spacing="1">项目档案</text>
-  <text x="366" y="50" fill="#fb7185" font-family="Consolas, monospace" font-weight="700" font-size="20" letter-spacing="3">// PROJECTS</text>
+  <text x="216" y="52" fill="#f8fafc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="700" font-size="29" letter-spacing="1">当前项目</text>
+  <text x="366" y="50" fill="#fb7185" font-family="Consolas, monospace" font-weight="700" font-size="20" letter-spacing="3">// CURRENT</text>
   <rect x="215" y="66" width="540" height="2" fill="url(#line)"/>
   <!-- magnifying glass motif -->
   <circle cx="1112" cy="37" r="17" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-opacity="0.85"/>
