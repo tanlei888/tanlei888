@@ -38,24 +38,20 @@
   <img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" alt="Tech Stack" />
 </div>
 
-<img src="./assets/case-stats.svg" width="100%" alt="Case 03 - GitHub Stats" />
+<img src="./assets/case-projects.svg" width="100%" alt="Case 03 - Projects" />
 
-<div align="center">
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=tanlei888&show_icons=true&include_all_commits=true&hide_border=true&bg_color=0d1117&title_color=fb7185&icon_color=e11d48&text_color=e2e8f0" alt="GitHub Stats" />
-  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=tanlei888&layout=compact&hide_border=true&bg_color=0d1117&title_color=fb7185&text_color=e2e8f0&langs_count=8" alt="Top Languages" />
-</div>
+<table align="center" width="100%" border="0" cellspacing="0" cellpadding="6">
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/project-ream.svg" width="100%" alt="Ream - Word to PDF tool" />
+    </td>
+    <td width="50%" align="center">
+      <a href="https://pastpapers.cn/"><img src="./assets/project-site.svg" width="100%" alt="pastpapers.cn" /></a>
+    </td>
+  </tr>
+</table>
 
-<div align="center">
-  <img width="68%" src="https://streak-stats.demolab.com?user=tanlei888&hide_border=true&background=0d1117&ring=e11d48&fire=fb7185&currStreakLabel=fb7185&sideLabels=e2e8f0&dates=94a3b8&currStreakNum=ffffff&sideNums=ffffff" alt="GitHub Streak" />
-</div>
-
-<img src="./assets/case-graph.svg" width="100%" alt="Case 04 - Activity" />
-
-<div align="center">
-  <img src="https://github-activity-graph.vercel.app/graph?username=tanlei888&bg_color=0d1117&color=e2e8f0&line=e11d48&point=fbbf24&area=true&area_color=9f1239&hide_border=true" width="100%" alt="Activity Graph" />
-</div>
-
-<img src="./assets/case-snake.svg" width="100%" alt="Case 05 - Snake" />
+<img src="./assets/case-snake.svg" width="100%" alt="Case 04 - Snake" />
 
 <div align="center">
   <picture>
