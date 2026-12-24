@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="82" viewBox="0 0 1200 82">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d1322"/>
+      <stop offset="0.7" stop-color="#111827"/>
+      <stop offset="1" stop-color="#1a1020"/>
+    </linearGradient>
+    <linearGradient id="tag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#be123c"/>
+      <stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e11d48"/>
+      <stop offset="0.55" stop-color="#e11d48" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#e11d48" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      @keyframes glint { 0%,100% { opacity:.25 } 50% { opacity:1 } }
+      .glint { animation: glint 3s ease-in-out infinite; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1198" height="80" rx="10" fill="url(#bg)" stroke="#e11d48" stroke-opacity="0.35"/>
+  <polygon points="1,1 198,1 178,81 1,81" fill="url(#tag)"/>
+  <text x="24" y="33" fill="#fecdd3" font-family="Consolas, monospace" font-size="13" letter-spacing="2">CASE FILE</text>
+  <text x="23" y="63" fill="#ffffff" font-family="Consolas, monospace" font-weight="700" font-size="28" letter-spacing="3">04</text>
+  <text x="216" y="52" fill="#f8fafc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="700" font-size="29" letter-spacing="1">追踪轨迹</text>
+  <text x="366" y="50" fill="#fb7185" font-family="Consolas, monospace" font-weight="700" font-size="20" letter-spacing="3">// SNAKE</text>
+  <rect x="215" y="66" width="540" height="2" fill="url(#line)"/>
+  <!-- magnifying glass motif -->
+  <circle cx="1112" cy="37" r="17" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-opacity="0.85"/>
+  <line x1="1124" y1="50" x2="1140" y2="66" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+  <line x1="1104" y1="30" x2="1110" y2="24" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" class="glint"/>
+  <!-- crosshair marks -->
+  <g stroke="#fb7185" stroke-opacity="0.28" stroke-width="1.5">
+    <line x1="1050" y1="41" x2="1072" y2="41"/><line x1="1061" y1="30" x2="1061" y2="52"/>
+    <line x1="1154" y1="41" x2="1176" y2="41"/><line x1="1165" y1="30" x2="1165" y2="52"/>
+  </g>
+</svg>

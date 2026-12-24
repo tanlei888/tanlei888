@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/conan-banner.jpg" width="100%" alt="Tan Lei - Conan style banner" />
+<img src="./assets/conan-banner-v2.jpg" width="100%" alt="Tan Lei - Conan style banner" />
 
 <p>
   <b><a href="#zh">简体中文</a></b> &nbsp;·&nbsp; <a href="#en">English</a>
@@ -51,7 +51,7 @@
   </tr>
 </table>
 
-<img src="./assets/case-snake.svg" width="100%" alt="Case 04 - Snake" />
+<img src="./assets/case-snake-v2.svg" width="100%" alt="Case 04 - Snake" />
 
 <div align="center">
   <picture>

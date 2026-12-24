@@ -25,8 +25,8 @@ jobs:
         with:
           github_user_name: tanlei888
           outputs: |
-            dist/github-contribution-grid-snake.svg {"color_snake":"#e11d48","color_dots":["#f1f5f9","#fde2e8","#fda4af","#fb7185","#e11d48"]}
-            dist/github-contribution-grid-snake-dark.svg {"color_snake":"#fb7185","color_dots":["#161b22","#3f1524","#7f1d3a","#be123c","#fb7185"]}
+            dist/github-contribution-grid-snake.svg {"color_snake":"rgb(225,29,72)","color_dots":["rgb(241 245 249)","rgb(253 226 232)","rgb(253 164 175)","rgb(251 113 133)","rgb(225 29 72)"]}
+            dist/github-contribution-grid-snake-dark.svg {"color_snake":"rgb(251,113,133)","color_dots":["rgb(22 27 34)","rgb(63 21 36)","rgb(127 29 58)","rgb(190 18 60)","rgb(251 113 133)"]}
 
       - name: Publish SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
