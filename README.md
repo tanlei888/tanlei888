@@ -12,7 +12,7 @@
 
 <a id="en"></a>
 
-**About Me**
+### About Me
 
 - Currently building **Ream**, a Word (.docx) to PDF converter written mainly in Rust
 - I also like writing small, practical tools for everyday problems
@@ -20,19 +20,19 @@
 
 <a id="zh"></a>
 
-**关于我**
-
 - 最近在做 Ream，一个把 Word 文档转成 PDF 的工具，目前主要用 Rust 写
 - 平时也喜欢写一些实用的小工具
 - 偶尔会看看开源项目，顺手提 issue 或 PR
 
 <br clear="all" />
 
+### Stack
+
 <div align="center">
   <img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" alt="Tech Stack" />
 </div>
 
-<br />
+### Current Project
 
 <div align="center">
   <img src="./assets/project-ream-live.svg" width="100%" alt="Ream - animated DOCX to PDF conversion" />
@@ -42,7 +42,7 @@
 
 一个把 Word（.docx）文档转成 PDF 的工具，主要用 Rust 开发，目标是单文件可执行程序。目前还在做，仓库暂未公开。
 
-<br />
+### Contributions
 
 <div align="center">
   <picture>
