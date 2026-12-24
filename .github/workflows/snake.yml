@@ -22,8 +22,8 @@ jobs:
         with:
           github_user_name: tanlei888
           outputs: |
-            dist/github-contribution-grid-snake.svg {"color_snake":"rgb(225,29,72)","color_dots":["rgb(241 245 249)","rgb(253 226 232)","rgb(253 164 175)","rgb(251 113 133)","rgb(225 29 72)"]}
-            dist/github-contribution-grid-snake-dark.svg {"color_snake":"rgb(251,113,133)","color_dots":["rgb(22 27 34)","rgb(63 21 36)","rgb(127 29 58)","rgb(190 18 60)","rgb(251 113 133)"]}
+            dist/github-contribution-grid-snake.svg {"color_snake":"rgb(37,99,235)","color_dots":["rgb(241 245 249)","rgb(219 234 254)","rgb(147 197 253)","rgb(96 165 250)","rgb(37 99 235)"]}
+            dist/github-contribution-grid-snake-dark.svg {"color_snake":"rgb(96,165,250)","color_dots":["rgb(15 23 42)","rgb(30 58 138)","rgb(29 78 216)","rgb(59 130 246)","rgb(96 165 250)"]}
 
       - name: Strip hidden progress bars from snake SVGs
         run: |
