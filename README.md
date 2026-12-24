@@ -8,8 +8,6 @@
 
 </div>
 
-<img src="./assets/case-about.svg" width="100%" alt="Profile" />
-
 <img align="right" width="280" src="./assets/kid-ran-portrait-live.svg" alt="Kaito Kid and Ran Mouri" />
 
 <a id="en"></a>
@@ -30,13 +28,11 @@
 
 <br clear="all" />
 
-<img src="./assets/case-stack.svg" width="100%" alt="Stack" />
-
 <div align="center">
   <img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" alt="Tech Stack" />
 </div>
 
-<img src="./assets/case-current.svg" width="100%" alt="Current Project" />
+<br />
 
 <div align="center">
   <img src="./assets/project-ream-live.svg" width="100%" alt="Ream - animated DOCX to PDF conversion" />
@@ -46,7 +42,7 @@
 
 一个把 Word（.docx）文档转成 PDF 的工具，主要用 Rust 开发，目标是单文件可执行程序。目前还在做，仓库暂未公开。
 
-<img src="./assets/case-snake-v2.svg" width="100%" alt="Contributions" />
+<br />
 
 <div align="center">
   <picture>
