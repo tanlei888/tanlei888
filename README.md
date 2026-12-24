@@ -1,56 +1,66 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:1F6FEB,100:58A6FF&height=200&section=header&text=Tan%20Lei&fontSize=64&fontColor=ffffff&fontAlignY=38&desc=Code,%20tools,%20and%20things%20in%20progress&descAlignY=58&descSize=18" width="100%" alt="Header" />
-
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=58A6FF&center=true&vCenter=true&random=false&width=640&lines=Hey%2C+I'm+Tan+Lei;Working+on+Ream+right+now;Also+running+pastpapers.cn;Occasional+open+source+contributor" alt="Typing SVG" />
-</a>
+<img src="./assets/conan-banner.jpg" width="100%" alt="Tan Lei - Conan style banner" />
 
 <p>
-  <a href="https://pastpapers.cn/"><img src="https://img.shields.io/badge/Website-pastpapers.cn-58A6FF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" /></a>
-  <a href="https://github.com/tanlei888"><img src="https://img.shields.io/badge/GitHub-tanlei888-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
-  <img src="https://komarev.com/ghpvc/?username=tanlei888&style=for-the-badge&color=1F6FEB&label=PROFILE+VIEWS" alt="Profile views" />
+  <b><a href="#zh">简体中文</a></b> &nbsp;·&nbsp; <a href="#en">English</a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="https://pastpapers.cn/">pastpapers.cn</a>
 </p>
 
 </div>
 
-## 关于我
+<img src="./assets/case-about.svg" width="100%" alt="Case 01 - Profile" />
+
+<img align="right" width="290" src="./assets/conan-portrait.jpg" alt="Conan with magnifying glass" />
+
+<a id="zh"></a>
+
+**关于我**
 
 - 最近在做 Ream，一个把 Word 文档转成 PDF 的工具，目前主要用 Rust 写
-- 平时也做网页和一些实用的小工具，维护 [pastpapers.cn](https://pastpapers.cn/)
+- 平时也做网页和一些实用小工具，维护 [pastpapers.cn](https://pastpapers.cn/)
 - 偶尔会看看开源项目，顺手提 issue 或 PR
 
-## 常用技术
+<a id="en"></a>
+
+**About Me**
+
+- Currently working on Ream, a Word-to-PDF tool written mainly in Rust
+- Also building websites and small practical tools, including [pastpapers.cn](https://pastpapers.cn/)
+- Occasionally exploring open source projects and sending issues or PRs
+
+<br clear="all" />
+
+<img src="./assets/case-stack.svg" width="100%" alt="Case 02 - Stack" />
 
 <div align="center">
-
-<img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,windows,linux&perline=5" alt="Tech Stack" />
-
+  <img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" alt="Tech Stack" />
 </div>
 
-## GitHub 数据
+<img src="./assets/case-stats.svg" width="100%" alt="Case 03 - GitHub Stats" />
 
 <div align="center">
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=tanlei888&show_icons=true&include_all_commits=true&hide_border=true&bg_color=0D1117&title_color=58A6FF&icon_color=58A6FF&text_color=C9D1D9" alt="GitHub Stats" />
-  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=tanlei888&layout=compact&hide_border=true&bg_color=0D1117&title_color=58A6FF&text_color=C9D1D9&langs_count=8" alt="Top Languages" />
+  <img height="170" src="https://github-readme-stats.vercel.app/api?username=tanlei888&show_icons=true&include_all_commits=true&hide_border=true&bg_color=0d1117&title_color=fb7185&icon_color=e11d48&text_color=e2e8f0" alt="GitHub Stats" />
+  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=tanlei888&layout=compact&hide_border=true&bg_color=0d1117&title_color=fb7185&text_color=e2e8f0&langs_count=8" alt="Top Languages" />
 </div>
 
 <div align="center">
-  <img width="70%" src="https://streak-stats.demolab.com?user=tanlei888&hide_border=true&background=0D1117&ring=58A6FF&fire=1F6FEB&currStreakLabel=58A6FF&sideLabels=C9D1D9&dates=8B949E&currStreakNum=FFFFFF&sideNums=FFFFFF" alt="GitHub Streak" />
+  <img width="68%" src="https://streak-stats.demolab.com?user=tanlei888&hide_border=true&background=0d1117&ring=e11d48&fire=fb7185&currStreakLabel=fb7185&sideLabels=e2e8f0&dates=94a3b8&currStreakNum=ffffff&sideNums=ffffff" alt="GitHub Streak" />
 </div>
 
-## 活跃度
+<img src="./assets/case-graph.svg" width="100%" alt="Case 04 - Activity" />
 
 <div align="center">
-  <img src="https://github-activity-graph.vercel.app/graph?username=tanlei888&bg_color=0D1117&color=58A6FF&line=1F6FEB&point=58A6FF&area=true&hide_border=true" width="95%" alt="Activity Graph" />
+  <img src="https://github-activity-graph.vercel.app/graph?username=tanlei888&bg_color=0d1117&color=e2e8f0&line=e11d48&point=fbbf24&area=true&area_color=9f1239&hide_border=true" width="100%" alt="Activity Graph" />
 </div>
 
-## 贡献贪吃蛇
+<img src="./assets/case-snake.svg" width="100%" alt="Case 05 - Snake" />
 
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tanlei888/tanlei888/output/github-contribution-grid-snake-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tanlei888/tanlei888/output/github-contribution-grid-snake.svg" />
-    <img alt="Snake animation" src="https://raw.githubusercontent.com/tanlei888/tanlei888/output/github-contribution-grid-snake.svg" width="95%" />
+    <img alt="Contribution snake" src="https://raw.githubusercontent.com/tanlei888/tanlei888/output/github-contribution-grid-snake.svg" width="100%" />
   </picture>
 </div>
