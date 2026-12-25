@@ -21,7 +21,10 @@ Right now I’m working on [**Ream**](https://github.com/tanlei888/ream), a Word
 
 ### Tools I use
 
-<img src="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=7" width="350" alt="Python, JavaScript, TypeScript, Rust, Go, PHP, Swift, HTML, CSS, Node.js, Git, GitHub, VS Code and Linux" />
+<picture>
+  <source media="(max-width: 520px)" srcset="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=7" />
+  <img src="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=14" width="707" alt="Python, JavaScript, TypeScript, Rust, Go, PHP, Swift, HTML, CSS, Node.js, Git, GitHub, VS Code and Linux" />
+</picture>
 
 ### Contributions
 
