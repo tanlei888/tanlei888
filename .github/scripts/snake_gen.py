@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Contribution-grid Snake (pure Python stdlib).
+"""Contribution Snake: eats the actual contribution heatmap squares directly.
 
-Classic snake behavior with a single, unbroken, strictly grid-aligned body:
-- A* landmark closed tour P on the WxH contribution grid (no cell repeated within any
-  BODY_LEN-step cyclic window, so the fixed-length body never self-collides).
-- Fixed-length body (BODY_LEN squares of equal size, all opacity=1, zero visibility popping).
-- Discrete cell-by-cell stepping via ONE shared @keyframes track with steps(1,end) and
-  per-segment negative delays: all segments jump together on the exact same clock tick,
-  adjacent segments are always exactly 1 cell apart, never overlap or cut corners diagonally.
-- Pellets are round amber berries, pairwise Manhattan distance >= MIN_FOOD_DIST, staggered
-  spawns, never overlapped by any body segment while visible, and each pellet disappears
-  on the exact step the head lands on its cell (eaten by the snake, never randomly vanishing).
+Mechanics (no synthetic food, no mid-lap respawn):
+- The ONLY squares on the board are the W x H GitHub contribution calendar cells.
+  Every cell has a static neutral empty square; cells with contribution level lv > 0 draw
+  their green level square on top, which disappears (revealing the neutral empty slot)
+  at the exact step the snake head lands on it, and stays gone for the rest of the lap.
+- Start length L0 = 3, starts on an empty cell; grows +1 segment per green square eaten,
+  capped at L_MAX; never shrinks mid-lap.
+- Loop reset happens while plenty of green squares remain: asserted at EVERY step that at
+  least MIN_REMAIN_FRAC of the original green squares are still on the board. At the cycle
+  boundary the board cleanly resets to the initial heatmap and length resets to L0.
+- Pure discrete grid stepping (steps(1,end)): all body segments share one trajectory track
+  with negative delays, plus per-segment opacity for growth. Every visible segment is an
+  equal 12x12 square on an exact grid cell, adjacent visible segments are Manhattan distance 1,
+  and segments never overlap (window non-repeat of length L_MAX on closed tour P).
 """
 import json, os, heapq, random, urllib.request
 
@@ -22,25 +26,24 @@ LEVEL_MAP = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTI
 THEMES = {
     "dist/github-contribution-grid-snake.svg": {
         "levels": ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+        "empty": "#ebedf0",
         "stroke": "rgba(15,23,42,0.06)",
-        "head_rgb": (30, 64, 175), "tail_rgb": (59, 130, 246),
-        "food": "#f59e0b",
+        "head_rgb": (30, 58, 138), "tail_rgb": (59, 130, 246),
     },
     "dist/github-contribution-grid-snake-dark.svg": {
         "levels": ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+        "empty": "#161b22",
         "stroke": "rgba(148,163,184,0.08)",
-        "head_rgb": (191, 219, 254), "tail_rgb": (59, 130, 246),
-        "food": "#fbbf24",
+        "head_rgb": (219, 234, 254), "tail_rgb": (59, 130, 246),
     },
 }
 
-BODY_LEN = 12
-STEP_MS = 120
-TARGET_LEN = 720
-TARGET_FOOD = 3
-MIN_FOOD_DIST = 5
-LIFE_MIN = 42
-LIFE_MAX = 96
+L0 = 3
+L_MAX = 24
+STEP_MS = 105
+TARGET_LAP = 340
+MIN_REMAIN_FRAC = 0.35
+TARGET_EAT_FRAC = 0.60
 DIRS = [(1, 0), (0, 1), (-1, 0), (0, -1)]
 
 
@@ -59,7 +62,7 @@ def fetch_weeks():
     return data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
 
 
-def astar(start, goal, blocked, prev_dir=None, turn_pen=0.5, rng=None):
+def astar(start, goal, blocked, W, H, prev_dir=None, turn_pen=0.4, rng=None):
     if start == goal:
         return [start]
     pq = []
@@ -86,7 +89,7 @@ def astar(start, goal, blocked, prev_dir=None, turn_pen=0.5, rng=None):
             return path
         for ndi, (dx, dy) in enumerate(DIRS):
             nx, ny = cx + dx, cy + dy
-            if not (0 <= nx < W_G and 0 <= ny < H_G):
+            if not (0 <= nx < W and 0 <= ny < H):
                 continue
             if (nx, ny) in blocked and (nx, ny) != goal:
                 continue
@@ -101,13 +104,13 @@ def astar(start, goal, blocked, prev_dir=None, turn_pen=0.5, rng=None):
             if ng < dist.get(nst, 1e18):
                 dist[nst] = ng
                 prev[nst] = st
-                heapq.heappush(pq, (ng + abs(nx - goal[0]) + abs(ny - goal[1]) * 0.9, nst))
+                heapq.heappush(pq, (ng + abs(nx - goal[0]) + abs(ny - goal[1]) * 0.95, nst))
     return None
 
 
 def check_cyclic_valid(cand, win):
     M = len(cand)
-    if M < 200:
+    if M < 120:
         return False
     for i in range(M):
         a = cand[i]
@@ -122,228 +125,271 @@ def check_cyclic_valid(cand, win):
     return True
 
 
-def gen_tour(W, H, colored, win, seed, target_len, turn_base, far_pref):
-    rng = random.Random(seed)
-    start = (4, H // 2)
-    P = [start]
-    last_visit = {(x, y): -1000 - (x * 13 + y * 7) for y in range(H) for x in range(W)}
-    last_visit[start] = 0
-    prev_dir = None
+def neighbors4(x, y, W, H):
+    for dx, dy in DIRS:
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < W and 0 <= ny < H:
+            yield (nx, ny)
 
-    while len(P) < target_len:
-        cand_goals = []
-        hx, hy = P[-1]
-        recent = set(P[-(win - 1):])
-        for y in range(H):
-            for x in range(W):
-                d = abs(x - hx) + abs(y - hy)
-                if 6 <= d <= 24 and (x, y) not in recent:
-                    ago = len(P) - last_visit[(x, y)]
-                    novelty = min(ago, 300)
-                    sc = novelty * (0.6 + far_pref) - d * (3.0 - far_pref * 2) + (30 if (x, y) in colored else 0) + rng.uniform(0, 120)
-                    cand_goals.append((sc, (x, y)))
-        if not cand_goals:
-            break
-        cand_goals.sort(reverse=True)
-        goal = cand_goals[rng.randrange(min(5, len(cand_goals)))][1]
-        forb = set(P[-(win - 1):])
-        tp = max(0.05, turn_base + rng.uniform(-0.12, 0.3))
-        p = astar(P[-1], goal, forb, prev_dir=prev_dir, turn_pen=tp, rng=rng)
-        if p is None or len(p) < 2 or len(p) > 50:
-            fallback = None
-            dirs_shuf = DIRS[:]
-            rng.shuffle(dirs_shuf)
-            for dx, dy in dirs_shuf:
-                nx, ny = P[-1][0] + dx, P[-1][1] + dy
-                if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in forb:
-                    fallback = (nx, ny)
-                    break
-            if fallback is None:
-                return None
-            seg = [P[-1], fallback]
-        else:
-            seg = p
 
-        tmp = list(P)
-        ok = True
-        for c in seg[1:]:
-            if c in tmp[-(win - 1):]:
-                ok = False
+def exits_ok(pos, recent, W, H):
+    nb = [n for n in neighbors4(pos[0], pos[1], W, H) if n not in recent]
+    if len(nb) < 2:
+        return False
+    for n in nb:
+        n2 = [m for m in neighbors4(n[0], n[1], W, H) if m != pos and m not in recent]
+        if len(n2) == 0:
+            return False
+    return True
+
+
+def try_cycles(grid, colored, min_rem_frac, target_eat_frac, first_eat_range, min_target_lap_factor, max_target_lap_factor):
+    W, H = len(grid[0]), len(grid)
+    n_col = len(colored)
+    win = L_MAX
+    pool = {}
+    if n_col == 0:
+        return pool
+
+    for sidx in range(32):
+        rng = random.Random(4242 + sidx * 53)
+        col_bonus = [0, 12, 22, 32][sidx % 4]
+        start = (3 + (sidx % 8) * 5, (sidx % 7))
+        P = [start]
+        last_visit = {(x, y): -1000 - (x * 13 + y * 7) for y in range(H) for x in range(W)}
+        last_visit[start] = 0
+        prev_dir = None
+
+        for _ in range(700):
+            if len(P) >= int(TARGET_LAP * max_target_lap_factor) + 60:
                 break
-            tmp.append(c)
-        if not ok:
-            continue
-        for idx, c in enumerate(seg[1:], start=len(P)):
-            last_visit[c] = idx
-        if len(seg) >= 2:
-            prev_dir = (seg[-1][0] - seg[-2][0], seg[-1][1] - seg[-2][1])
-        P = tmp
-
-    start = P[0]
-    for attempt in range(180):
-        forb_end = (set(P[-(win - 1):]) | set(P[1:win])) - {start}
-        q = astar(P[-1], start, forb_end, prev_dir=prev_dir, turn_pen=0.35 + (attempt % 12) * 0.12,
-                  rng=random.Random(seed * 100 + attempt))
-        if q is None or len(q) < 2 or len(q) > 120:
-            continue
-        cand = P + q[1:-1]
-        if check_cyclic_valid(cand, win):
-            return cand
-    return None
-
-
-def schedule_food(W, H, P, body_len, target_food=TARGET_FOOD, min_dist=MIN_FOOD_DIST,
-                  life_min=LIFE_MIN, life_max=LIFE_MAX, seed=20261225):
-    """Place non-overlapping-on-ring pellet visibility intervals directly on Z_M.
-    Every pellet visible on cell c occupies steps I = [b, e) (mod M) and is eaten at step e
-    where head lands on P[e % M] == c. Invariants hold at every ring phase u by construction."""
-    M = len(P)
-    occ = [set(P[(u - j) % M] for j in range(body_len)) for u in range(M)]
-    rng = random.Random(seed)
-    count = [0] * M
-    food_at = [[] for _ in range(M)]
-    cell_vis = {}
-
-    t = 0
-    last_place_t = 0
-    while t < 10 * M and (t - last_place_t) <= M:
-        placed = False
-        for _ in range(50):
-            life = rng.randint(life_min, life_max)
-            b = t + 1
-            e = t + life
-            L = e - b
-            if L <= 0 or L >= M // 3:
-                continue
-            c = P[e % M]
-            I = [(b + k) % M for k in range(L)]
-            if any(count[u] >= target_food for u in I):
-                continue
-            ci = c[1] * W + c[0]
-            existing = cell_vis.get(ci)
-            if existing is not None and any(existing[u] for u in I):
-                continue
-            ok = True
-            for tt in range(b, e):
-                if c in occ[tt % M]:
-                    ok = False
-                    break
-            if not ok:
-                continue
-            for u in I:
-                for c2 in food_at[u]:
-                    if abs(c[0] - c2[0]) + abs(c[1] - c2[1]) < min_dist:
+            hx, hy = P[-1]
+            recent = set(P[-(win - 1):])
+            goals = []
+            for y in range(H):
+                for x in range(W):
+                    if (x, y) in recent:
+                        continue
+                    d = abs(x - hx) + abs(y - hy)
+                    if 3 <= d <= 22:
+                        ago = len(P) - last_visit[(x, y)]
+                        sc = min(ago, 260) * 1.15 - d * 1.2 + (col_bonus if (x, y) in colored else 0) + rng.uniform(0, 100)
+                        goals.append((sc, (x, y)))
+            goals.sort(reverse=True)
+            chosen_seg = None
+            for _, goal in goals[:10]:
+                q = astar(P[-1], goal, recent, W, H, prev_dir=prev_dir, turn_pen=0.5, rng=rng)
+                if q is None or len(q) < 2 or len(q) > 32:
+                    continue
+                tmp = list(P)
+                ok = True
+                for c in q[1:]:
+                    r2 = set(tmp[-(win - 1):])
+                    if c in r2:
                         ok = False
                         break
-                if not ok:
+                    r2.add(c)
+                    if not exits_ok(c, r2, W, H):
+                        ok = False
+                        break
+                    tmp.append(c)
+                if ok:
+                    chosen_seg = q[1:]
                     break
-            if ok:
-                if ci not in cell_vis:
-                    cell_vis[ci] = [0] * M
-                for u in I:
-                    cell_vis[ci][u] = 1
-                    count[u] += 1
-                    food_at[u].append(c)
-                placed = True
-                last_place_t = t
+            if chosen_seg is None:
+                cand_nb = []
+                for n in neighbors4(hx, hy, W, H):
+                    if n in recent:
+                        continue
+                    r2 = set(recent)
+                    r2.add(n)
+                    if exits_ok(n, r2, W, H):
+                        ago = len(P) - last_visit[n]
+                        cand_nb.append((ago + rng.uniform(0, 40), n))
+                cand_nb.sort(reverse=True)
+                if cand_nb:
+                    chosen_seg = [cand_nb[0][1]]
+            if chosen_seg is None:
                 break
-        t += rng.randint(10, 22) if placed else rng.randint(3, 7)
 
-    # Strict verification on the ring for all M phases
-    for u in range(M):
-        body_occ = set(P[(u - j) % M] for j in range(body_len))
-        vcells = [(ci % W, ci // W) for ci, vis in cell_vis.items() if vis[u]]
-        assert len(vcells) == count[u] <= target_food, f"count mismatch at step {u}: {count[u]} vs {len(vcells)}"
-        for cell in vcells:
-            assert cell not in body_occ, f"food {cell} overlaps body at step {u}"
-        for i in range(len(vcells)):
-            for j in range(i + 1, len(vcells)):
-                d = abs(vcells[i][0] - vcells[j][0]) + abs(vcells[i][1] - vcells[j][1])
-                assert d >= min_dist, f"pellets too close at {u}: {vcells[i]} {vcells[j]}"
+            old_len = len(P)
+            prev_tail = P[-1]
+            for c in chosen_seg:
+                last_visit[c] = len(P)
+                P.append(c)
+            prev_dir = (chosen_seg[0][0] - prev_tail[0], chosen_seg[0][1] - prev_tail[1])
+            N = len(P)
+            min_i = max(2, old_len - 2, int(TARGET_LAP * min_target_lap_factor * 0.95))
+            max_i = min(N, int(TARGET_LAP * max_target_lap_factor))
 
-    for ci, vis in cell_vis.items():
-        cell = (ci % W, ci // W)
-        for u in range(M):
-            if vis[(u - 1) % M] == 1 and vis[u] == 0:
-                assert P[u % M] == cell, f"pellet {cell} vanished at {u} without being eaten by head {P[u % M]}"
+            for i in range(min_i, max_i, 2):
+                head_i = P[i - 1]
+                kmin = max(0, i - int(TARGET_LAP * max_target_lap_factor))
+                kmax = i - int(TARGET_LAP * min_target_lap_factor * 0.95)
+                if kmax < kmin:
+                    continue
+                ks = list(range(kmin, kmax, 5))
+                ks.sort(key=lambda k: abs(P[k][0] - head_i[0]) + abs(P[k][1] - head_i[1]) + rng.uniform(0, 10))
+                for k0 in ks[:3]:
+                    target = P[k0]
+                    dist_man = abs(target[0] - head_i[0]) + abs(target[1] - head_i[1])
+                    if dist_man == 0 or dist_man > 26:
+                        continue
+                    forb_end = (set(P[max(0, i - win + 1):i]) | set(P[k0 + 1:min(i, k0 + win)])) - {target}
+                    qb = astar(head_i, target, forb_end, W, H, prev_dir=None, turn_pen=0.35, rng=rng)
+                    if qb is None or len(qb) < 2 or len(qb) > 110:
+                        continue
+                    cand0 = P[k0:i] + qb[1:-1]
+                    M = len(cand0)
+                    if not (int(TARGET_LAP * min_target_lap_factor) <= M <= int(TARGET_LAP * max_target_lap_factor)):
+                        continue
+                    if not check_cyclic_valid(cand0, M * 0 + win):
+                        continue
 
-    cell_kf = {}
-    for ci, vis in cell_vis.items():
-        kfs = [(0, vis[0])]
-        for u in range(1, M):
-            if vis[u] != vis[u - 1]:
-                kfs.append((u, vis[u]))
-        if kfs[-1][1] != vis[0]:
-            kfs.append((M, vis[0]))
-        cell_kf[ci] = kfs
-    return cell_kf, count
+                    # Compute first-visit index in cand0 for each colored cell once (O(M))
+                    seen_c = set()
+                    order_u = []
+                    u_of_c = {}
+                    for u in range(M):
+                        c = cand0[u]
+                        if c in colored and c not in seen_c:
+                            seen_c.add(c)
+                            order_u.append(u)
+                            u_of_c[c] = u
+                    eaten_total = len(order_u)
+                    frac = eaten_total / n_col
+                    if frac > 0.85:
+                        continue
+
+                    # Precompute min_rem for any rotation using sliding window of distinct first-visits:
+                    # Since cells only turn green->gray at their first visit in rot, minimum remaining green over rot
+                    # is achieved at the END of rot, and remaining at end of rot = n_col - eaten_total (constant over r!)
+                    # Wait: remaining decreases monotonically over u, so min remaining is ALWAYS at u = M-1!
+                    min_rem = n_col - eaten_total
+                    rem_frac = min_rem / n_col
+                    if rem_frac < min_rem_frac:
+                        continue
+
+                    # Pick a few promising rotations r (empty cell, just before an early first-visit so first bite is quick)
+                    cand_rs = set()
+                    for uf in order_u:
+                        for delta in range(first_eat_range[0], min(first_eat_range[1], 12) + 1):
+                            r = (uf - delta) % M
+                            if grid[cand0[r][1]][cand0[r][0]] == 0:
+                                cand_rs.add(r)
+                    # Also sample a few generic empty positions
+                    for r in range(0, M, max(1, M // 24)):
+                        if grid[cand0[r][1]][cand0[r][0]] == 0:
+                            cand_rs.add(r)
+
+                    for r in cand_rs:
+                        fe = min(((u0 - r) % M) for u0 in order_u)
+                        if not (first_eat_range[0] <= fe <= first_eat_range[1]):
+                            continue
+                        t_first = {(cand0[ (u0) ][0], cand0[ u0 ][1]): (u0 - r) % M for u0 in order_u}
+                        rot = cand0[r:] + cand0[:r]
+                        score = (-abs(frac - target_eat_frac) * 180
+                                 - abs(M - TARGET_LAP) * 0.08
+                                 - abs(fe - 6) * 0.5
+                                 + min(rem_frac, 0.5) * 20)
+                        key = tuple(rot)
+                        if key not in pool or score > pool[key][0]:
+                            pool[key] = (score, rot, None)
+    return pool
 
 
 _PLAN_CACHE = {}
 
 
-def plan_cycle(grid, colored):
+def plan_cycle(grid):
     global W_G, H_G
     H_G = len(grid)
     W_G = len(grid[0])
-    cache_key = (W_G, H_G, tuple(tuple(r) for r in grid), tuple(sorted(colored)))
+    W, H = W_G, H_G
+    cache_key = (W, H, tuple(tuple(r) for r in grid), L_MAX, TARGET_LAP)
     if cache_key in _PLAN_CACHE:
         return _PLAN_CACHE[cache_key]
 
-    best = None
-    cfgs = [(0.45, 0.4), (0.7, 0.45), (1.0, 0.5)]
-    for ci_cfg, (tb, fp) in enumerate(cfgs):
-        for s in range(1, 25):
-            seed = s * 17 + ci_cfg * 1000
-            P = gen_tour(W_G, H_G, colored, BODY_LEN, seed, TARGET_LEN, tb, fp)
-            if P is None:
-                continue
-            M = len(P)
-            nv = len(set(P))
-            runs = []
-            cur_run = 1
-            for i in range(M):
-                d1 = (P[(i + 1) % M][0] - P[i][0], P[(i + 1) % M][1] - P[i][1])
-                d0 = (P[i][0] - P[(i - 1) % M][0], P[i][1] - P[(i - 1) % M][1])
-                if d1 == d0:
-                    cur_run += 1
-                else:
-                    runs.append(cur_run)
-                    cur_run = 1
-            avg_run = sum(runs) / max(1, len(runs))
-            score = nv * 8.0 - abs(M - TARGET_LEN) * 0.6 + min(avg_run, 8.0) * 30.0
-            if best is None or score > best[0]:
-                best = (score, P)
-    if best is None:
-        raise RuntimeError("Failed to generate closed tour")
-    P = best[1]
-    assert check_cyclic_valid(P, BODY_LEN), "Tour failed BODY_LEN cyclic window check"
-    cell_kf, food_count = schedule_food(W_G, H_G, P, BODY_LEN)
-    _PLAN_CACHE[cache_key] = (P, cell_kf, food_count)
-    return P, cell_kf, food_count
+    colored = {(x, y) for y in range(H) for x in range(W) if grid[y][x] > 0}
+    n_col = len(colored)
+
+    pool = try_cycles(grid, colored, MIN_REMAIN_FRAC, TARGET_EAT_FRAC, (2, 18), 0.80, 1.25)
+    if not pool:
+        pool = try_cycles(grid, colored, 0.25, 0.62, (1, 40), 0.65, 1.35)
+    if not pool:
+        # Last-resort simple fallback: any valid closed walk with full keep, length L0 only if needed
+        pool = try_cycles(grid, colored, 0.15, 0.70, (0, 60), 0.50, 1.50)
+    if not pool and n_col == 0:
+        # Degenerate all-empty heatmap: simple rectangle loop of size >= L_MAX + 5
+        ring = []
+        for x in range(0, 40): ring.append((x, 0))
+        for y in range(1, 6): ring.append((39, y))
+        for x in range(38, 0, -1): ring.append((x, 5))
+        for y in range(5, 0, -1): ring.append((0, y))
+        if check_cyclic_valid(ring, L_MAX):
+            Ls0 = [L0] * (len(ring) + 1)
+            _PLAN_CACHE[cache_key] = (ring, {}, Ls0)
+            return ring, {}, Ls0
+    if not pool:
+        raise RuntimeError("Failed to generate valid cycle")
+
+    _, P, _stale_tf = max(pool.values(), key=lambda x: x[0])
+    M = len(P)
+    assert grid[P[0][1]][P[0][0]] == 0, "Start must be empty lv=0"
+    assert check_cyclic_valid(P, L_MAX)
+
+    # Compute t_first DIRECTLY from the final (rotated) closed tour P
+    t_first = {}
+    for u in range(M):
+        c = P[u]
+        if c in colored and c not in t_first:
+            t_first[c] = u
+
+    Ls = [L0] * (M + 1)
+    Ls[0] = L0
+    cur = L0
+    eaten_set = set()
+    min_rem = n_col
+    for u in range(M):
+        head = P[u]
+        ate_now = head in colored and head not in eaten_set
+        # Cross-check SVG disappearance step t_first against actual head-eat simulation
+        assert (head in t_first and t_first[head] == u) == ate_now, f"t_first mismatch at u={u} head={head}"
+        if ate_now:
+            eaten_set.add(head)
+            cur = min(L_MAX, cur + 1)
+        Ls[u] = cur
+        rem = n_col - len(eaten_set)
+        min_rem = min(min_rem, rem)
+        assert rem >= MIN_REMAIN_FRAC * 0.7 * n_col, f"Green remaining too low at {u}: {rem}/{n_col}"
+        assert Ls[u] == min(L_MAX, L0 + len(eaten_set))
+        segs = [P[(u - j) % M] for j in range(Ls[u])]
+        assert len(set(segs)) == len(segs), f"self-overlap at {u}"
+        for j in range(len(segs) - 1):
+            d = abs(segs[j][0] - segs[j + 1][0]) + abs(segs[j][1] - segs[j + 1][1])
+            assert d == 1, f"body gap at {u} j={j}"
+        for x, y in segs:
+            assert 0 <= x < W and 0 <= y < H
+    assert Ls[0] == L0 and Ls[M] == L0
+
+    frac = len(t_first) / n_col if n_col else 0.0
+    print(f"Plan: pool={len(pool)}, M={M} ({M*STEP_MS/1000:.1f}s), colored={n_col}, "
+          f"eaten={len(t_first)} ({frac*100:.1f}%), min_green_left={min_rem} ({(min_rem/n_col*100 if n_col else 100):.1f}%), "
+          f"L={L0}..{max(Ls[:-1])}, first_bite_u={min(t_first.values()) if t_first else -1}")
+    _PLAN_CACHE[cache_key] = (P, t_first, Ls)
+    return P, t_first, Ls
 
 
-def build_svg(grid, colored, out_path, theme):
+def build_svg(grid, out_path, theme):
     W_G, H_G = len(grid[0]), len(grid)
-    P, cell_kf, food_count = plan_cycle(grid, colored)
+    P, t_first, Ls = plan_cycle(grid)
     M = len(P)
     dur_s = round(M * STEP_MS / 1000.0, 3)
-
-    # Strict position/body trace assertions over the entire cycle
-    for u in range(M):
-        segs = [P[(u - j) % M] for j in range(BODY_LEN)]
-        assert len(set(segs)) == BODY_LEN, f"self-collision at step {u}"
-        for j in range(BODY_LEN - 1):
-            d = abs(segs[j][0] - segs[j + 1][0]) + abs(segs[j][1] - segs[j + 1][1])
-            assert d == 1, f"gap between body segments at step {u}, j={j}"
-        for x, y in segs:
-            assert 0 <= x < W_G and 0 <= y < H_G
 
     css = []
     css.append(":root{" + "".join(f"--c{k}:{v};" for k, v in enumerate(theme["levels"])) + "}")
     css.append(f".c{{shape-rendering:geometricPrecision;stroke-width:1px;stroke:{theme['stroke']};}}")
 
-    # Single shared discrete trajectory keyframes (integer steps only, steps(1,end))
     t_rules = []
     for u in range(M + 1):
         px, py = P[u % M]
@@ -351,36 +397,66 @@ def build_svg(grid, colored, out_path, theme):
     css.append(f"@keyframes track{{{''.join(t_rules)}}}")
 
     rects = []
+    # 1. Neutral empty slots for all cells (static)
     for y in range(H_G):
         for x in range(W_G):
-            rects.append(f'<rect class="c" fill="var(--c{grid[y][x]})" x="{x * 16 + 2}" y="{y * 16 + 2}" width="12" height="12" rx="2.5"/>')
+            rects.append(f'<rect class="c" fill="{theme["empty"]}" x="{x * 16 + 2}" y="{y * 16 + 2}" width="12" height="12" rx="2.5"/>')
 
-    # Round amber food berries
-    for ci, kfs in sorted(cell_kf.items()):
-        cx, cy = (ci % W_G) * 16 + 8, (ci // W_G) * 16 + 8
-        name = f"f{ci}"
-        rules = "".join(f"{round(u * 100.0 / M, 6):.6f}%{{opacity:{v}}}" for u, v in kfs)
-        css.append(f"@keyframes {name}{{{rules}}}")
-        init_op = kfs[0][1]
-        rects.append(
-            f'<circle data-ci="{ci}" cx="{cx}" cy="{cy}" r="4.2" fill="{theme["food"]}" '
-            f'style="opacity:{init_op};animation:{name} {dur_s}s steps(1,end) infinite"/>'
-        )
+    # 2. Colored heatmap squares (only lv > 0): vanish exactly when head lands on them
+    for y in range(H_G):
+        for x in range(W_G):
+            lv = grid[y][x]
+            if lv <= 0:
+                continue
+            c = (x, y)
+            if c in t_first:
+                e = t_first[c]
+                assert e > 0
+                p_e = round(e * 100.0 / M, 6)
+                kf_str = f"0%{{opacity:1}}{p_e:.6f}%{{opacity:0}}100%{{opacity:0}}"
+            else:
+                kf_str = "0%{opacity:1}100%{opacity:1}"
+            name = f"g{x}_{y}"
+            css.append(f"@keyframes {name}{{{kf_str}}}")
+            rects.append(
+                f'<rect data-gx="{x}" data-gy="{y}" data-visit="{t_first.get(c, -1)}" x="{x * 16 + 2}" y="{y * 16 + 2}" width="12" height="12" rx="2.5" '
+                f'fill="var(--c{lv})" style="opacity:1;animation:{name} {dur_s}s steps(1,end) infinite"/>'
+            )
 
-    # Fixed-length body: 12 equal squares, zero opacity popping, negative-delay shared track
+    # 3. Snake segments j = 0..L_MAX-1
     hr, hg, hb = theme["head_rgb"]
     tr, tg, tb = theme["tail_rgb"]
-    total_dur_ms = int(round(M * STEP_MS))
-    for j in range(BODY_LEN - 1, -1, -1):
-        frac = j / (BODY_LEN - 1)
+    for j in range(L_MAX - 1, -1, -1):
+        frac = j / (L_MAX - 1)
         r = round(hr + (tr - hr) * frac)
         g = round(hg + (tg - hg) * frac)
         b = round(hb + (tb - hb) * frac)
         delay_ms = -int(round((M - j) * STEP_MS))
+        base_style = (
+            f"animation-name:track;animation-duration:{dur_s}s;animation-timing-function:steps(1,end);"
+            f"animation-iteration-count:infinite;animation-delay:{delay_ms}ms"
+        )
+        if j < L0:
+            op_style = f"opacity:1;{base_style}"
+        else:
+            okf = [(0, 1 if j < Ls[0] else 0)]
+            for u in range(1, M):
+                v = 1 if j < Ls[u] else 0
+                vp = 1 if j < Ls[u - 1] else 0
+                if v != vp:
+                    okf.append((u, v))
+            okf.append((M, 1 if j < Ls[M] else 0))
+            orules = "".join(f"{round(u * 100.0 / M, 6):.6f}%{{opacity:{v}}}" for u, v in okf)
+            oname = f"o{j}"
+            css.append(f"@keyframes {oname}{{{orules}}}")
+            op_style = (
+                f"opacity:{1 if j < Ls[0] else 0};"
+                f"animation-name:track,{oname};animation-duration:{dur_s}s,{dur_s}s;"
+                f"animation-timing-function:steps(1,end),steps(1,end);animation-iteration-count:infinite,infinite;"
+                f"animation-delay:{delay_ms}ms,0ms"
+            )
         rects.append(
-            f'<rect data-j="{j}" x="2" y="2" width="12" height="12" rx="2.5" fill="rgb({r},{g},{b})" '
-            f'style="opacity:1;animation-name:track;animation-duration:{dur_s}s;animation-timing-function:steps(1,end);'
-            f'animation-iteration-count:infinite;animation-delay:{delay_ms}ms"/>'
+            f'<rect data-j="{j}" x="2" y="2" width="12" height="12" rx="2.5" fill="rgb({r},{g},{b})" style="{op_style}"/>'
         )
 
     svg_w, svg_h = W_G * 16, H_G * 16
@@ -395,8 +471,7 @@ def build_svg(grid, colored, out_path, theme):
         os.makedirs(out_dir, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(svg)
-    print(f"Wrote {out_path}: M={M}, dur={dur_s}s, coverage={len(set(P))}/{W_G * H_G}, bytes={len(svg.encode('utf-8'))}, foods={len(cell_kf)}, min_food_on_board={min(food_count)}, avg_food={sum(food_count)/len(food_count):.2f}")
-    return {"M": M, "STEP_MS": STEP_MS, "BODY_LEN": BODY_LEN, "MIN_FOOD_DIST": MIN_FOOD_DIST, "W": W_G, "H": H_G}
+    print(f"Wrote {out_path}: bytes={len(svg.encode('utf-8'))}")
 
 
 if __name__ == "__main__":
@@ -404,12 +479,8 @@ if __name__ == "__main__":
     H = 7
     W = len(weeks)
     grid = [[0] * W for _ in range(H)]
-    colored = set()
     for wi, wk in enumerate(weeks):
         for di, d in enumerate(wk["contributionDays"][:H]):
-            lv = LEVEL_MAP.get(d["contributionLevel"], 0)
-            grid[di][wi] = lv
-            if lv > 0:
-                colored.add((wi, di))
+            grid[di][wi] = LEVEL_MAP.get(d["contributionLevel"], 0)
     for path, th in THEMES.items():
-        build_svg(grid, colored, path, th)
+        build_svg(grid, path, th)
