@@ -33,7 +33,7 @@ Right now I’m working on [**Ream**](https://github.com/tanlei888/ream), a Word
 ### Contributions
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@2eab9791bf207adcab4548e38c94a367dd6f28a4/github-contribution-grid-snake-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@2eab9791bf207adcab4548e38c94a367dd6f28a4/github-contribution-grid-snake.svg" />
-  <img alt="A blue snake moving through my GitHub contributions" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@2eab9791bf207adcab4548e38c94a367dd6f28a4/github-contribution-grid-snake.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@64d601f42f4976a41671b934449b24d52d232ab8/github-contribution-grid-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@64d601f42f4976a41671b934449b24d52d232ab8/github-contribution-grid-snake.svg" />
+  <img alt="A blue snake moving through my GitHub contributions" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@64d601f42f4976a41671b934449b24d52d232ab8/github-contribution-grid-snake.svg" width="100%" />
 </picture>
