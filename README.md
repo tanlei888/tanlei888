@@ -26,6 +26,10 @@ Right now I’m working on [**Ream**](https://github.com/tanlei888/ream), a Word
   <img src="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=14" width="707" alt="Python, JavaScript, TypeScript, Rust, Go, PHP, Swift, HTML, CSS, Node.js, Git, GitHub, VS Code and Linux" />
 </picture>
 
+### AI tools
+
+<img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@8aa6b7051c68725734ef2ba6b5c520e825921747/assets/ai-tools.svg" width="350" alt="Codex, Claude, Gemini, Cursor, DeepSeek, Cline and OpenCode" />
+
 ### Contributions
 
 <picture>
