@@ -11,10 +11,9 @@ Mechanics (no synthetic food, no mid-lap respawn):
 - Loop reset happens while plenty of green squares remain: asserted at EVERY step that at
   least MIN_REMAIN_FRAC of the original green squares are still on the board. At the cycle
   boundary the board cleanly resets to the initial heatmap and length resets to L0.
-- Pure discrete grid stepping (steps(1,end)): all body segments share one trajectory track
-  with negative delays, plus per-segment opacity for growth. Every visible segment is an
-  equal 12x12 square on an exact grid cell, adjacent visible segments are Manhattan distance 1,
-  and segments never overlap (window non-repeat of length L_MAX on closed tour P).
+- Segments follow one linearly interpolated track at one-cell intervals. Growth and
+  bites happen at discrete cell arrivals. The closed walk never repeats a cell
+  within a window of L_MAX steps.
 """
 import json, os, heapq, random, urllib.request
 
@@ -28,13 +27,13 @@ THEMES = {
         "levels": ["#ebeef3", "#b2d7ff", "#7cc2ff", "#3ea6ff", "#1d8cf8"],
         "empty": "#ebeef3",
         "stroke": "rgba(29,140,248,0.08)",
-        "head_rgb": (23, 37, 84), "tail_rgb": (37, 99, 235),
+        "head_rgb": (12, 32, 81), "tail_rgb": (65, 124, 240), "eyes": "#ffffff",
     },
     "dist/github-contribution-grid-snake-dark.svg": {
         "levels": ["#182130", "#174073", "#1f5aa8", "#2b7de9", "#59adff"],
         "empty": "#182130",
         "stroke": "rgba(115,194,255,0.10)",
-        "head_rgb": (147, 197, 253), "tail_rgb": (59, 130, 246),
+        "head_rgb": (218, 245, 255), "tail_rgb": (69, 143, 255), "eyes": "#102455",
     },
 }
 
@@ -46,7 +45,7 @@ def pct_str(u, M):
 
 L0 = 3
 L_MAX = 24
-STEP_MS = 105
+STEP_MS = 132
 TARGET_LAP = 340
 MIN_REMAIN_FRAC = 0.35
 TARGET_EAT_FRAC = 0.60
@@ -397,10 +396,15 @@ def build_svg(grid, out_path, theme):
     css.append(f".c{{shape-rendering:geometricPrecision;stroke-width:1px;stroke:{theme['stroke']};}}")
 
     t_rules = []
+    turns = []
     for u in range(M + 1):
         px, py = P[u % M]
         t_rules.append(f"{pct_str(u, M)}%{{transform:translate({px * 16}px,{py * 16}px)}}")
+        nx, ny = P[(u + 1) % M]
+        angle = 90 * DIRS.index((nx - px, ny - py))
+        turns.append(f"{pct_str(u, M)}%{{transform:rotate({angle}deg)}}")
     css.append(f"@keyframes track{{{''.join(t_rules)}}}")
+    css.append(f"@keyframes turn{{{''.join(turns)}}}")
 
     rects = []
     # 1. Neutral empty slots for all cells (static)
@@ -439,7 +443,7 @@ def build_svg(grid, out_path, theme):
         b = round(hb + (tb - hb) * frac)
         delay_ms = -int(round((M - j) * STEP_MS))
         base_style = (
-            f"animation-name:track;animation-duration:{dur_s}s;animation-timing-function:steps(1,end);"
+            f"animation-name:track;animation-duration:{dur_s}s;animation-timing-function:linear;"
             f"animation-iteration-count:infinite;animation-delay:{delay_ms}ms"
         )
         if j < L0:
@@ -458,12 +462,36 @@ def build_svg(grid, out_path, theme):
             op_style = (
                 f"opacity:{1 if j < Ls[0] else 0};"
                 f"animation-name:track,{oname};animation-duration:{dur_s}s,{dur_s}s;"
-                f"animation-timing-function:steps(1,end),steps(1,end);animation-iteration-count:infinite,infinite;"
+                f"animation-timing-function:linear,steps(1,end);animation-iteration-count:infinite,infinite;"
                 f"animation-delay:{delay_ms}ms,0ms"
             )
-        rects.append(
-            f'<rect data-j="{j}" x="2" y="2" width="12" height="12" rx="2.5" fill="rgb({r},{g},{b})" style="{op_style}"/>'
+        size = 14 if j == 0 else round(12.8 - 4.7 * frac**2, 2)
+        inset = round(8 - size / 2, 2)
+        body = (
+            f'<rect x="{inset}" y="{inset}" width="{size}" height="{size}" '
+            f'rx="4.75" fill="rgb({r},{g},{b})"/>'
         )
+        if j == 0:
+            body += (
+                f'<g fill="{theme["eyes"]}" style="transform-origin:8px 8px;'
+                f'animation:turn {dur_s}s steps(1,end) infinite">'
+                '<circle cx="10.3" cy="5.3" r="1.35"/><circle cx="10.3" cy="10.7" r="1.35"/></g>'
+            )
+        rects.append(f'<g data-j="{j}" style="{op_style}">{body}</g>')
+
+    # One half-second ripple per first visit, synchronized to the same lap.
+    end_pct = round(100 * 0.5 / dur_s, 5)
+    css.append(
+        "@keyframes bite{0%{opacity:.95;transform:scale(.4)}"
+        f"{end_pct}%,100%{{opacity:0;transform:scale(1.55)}}}}"
+    )
+    for (x, y), u in t_first.items():
+        rects.append(
+            f'<g transform="translate({16*x+8} {16*y+8})"><circle class="wave" r="10" '
+            f'fill="none" stroke="{theme["levels"][4]}" stroke-width="1.3" '
+            f'style="opacity:0;animation:bite {dur_s}s ease-out {u*STEP_MS}ms infinite"/></g>'
+        )
+    css.append("@media(prefers-reduced-motion:reduce){*{animation:none!important}[data-j],.wave{display:none}}")
 
     svg_w, svg_h = W_G * 16, H_G * 16
     svg = (

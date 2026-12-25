@@ -1,95 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180">
-  <defs>
-    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#60a5fa"/>
-    </linearGradient>
-    <style>
-      .title { fill: #0f172a; }
-      .l1 { fill: #1e3a8a; }
-      .l2 { fill: #2563eb; }
-      .muted-stroke { stroke: #64748b; }
-      .doc-line { stroke: #94a3b8; }
-      .track-line { stroke: #2563eb; }
-      .pill-bg { fill: #3b82f6; fill-opacity: 0.1; stroke: #3b82f6; stroke-opacity: 0.5; }
-      .pill-txt { fill: #1d4ed8; }
-      .ring-bg { fill: none; stroke: #3b82f6; stroke-opacity: 0.22; }
-      .ring-txt { fill: #1e3a8a; }
-      .pdf-icon-bg { fill: none; stroke: #2563eb; }
-      @media (prefers-color-scheme: dark) {
-        .title { fill: #f0f6fc; }
-        .l1 { fill: #93c5fd; }
-        .l2 { fill: #60a5fa; }
-        .muted-stroke { stroke: #8b949e; }
-        .doc-line { stroke: #7d8590; }
-        .track-line { stroke: #60a5fa; }
-        .pill-bg { fill: #3b82f6; fill-opacity: 0.16; stroke: #58a6ff; stroke-opacity: 0.55; }
-        .pill-txt { fill: #93c5fd; }
-        .ring-bg { fill: none; stroke: #58a6ff; stroke-opacity: 0.28; }
-        .ring-txt { fill: #c9d1d9; }
-        .pdf-icon-bg { fill: none; stroke: #58a6ff; }
-      }
-    </style>
-  </defs>
-
-  <!-- transparent background: no card fill or solid border -->
-  <text x="8" y="68" class="title" font-family="'Segoe UI', Consolas, sans-serif" font-size="42" font-weight="700">Ream</text>
-  <rect x="158" y="42" width="148" height="30" rx="15" class="pill-bg"/>
-  <circle cx="178" cy="57" r="4" fill="#3b82f6"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
-  <text x="242" y="62" text-anchor="middle" class="pill-txt" font-family="Consolas, monospace" font-size="13" font-weight="700">WIP · PRIVATE</text>
-
-  <!-- rotating single line -->
-  <g opacity="0">
-    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.06;0.42;0.5;1" dur="10s" repeatCount="indefinite"/>
-    <text x="8" y="124" class="l1" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="600">Word (.docx) to PDF, written in Rust</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="154" viewBox="0 0 840 154">
+<title>Ream — DOCX to PDF in Rust</title>
+<defs>
+ <linearGradient id="tag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3670d8"/><stop offset="1" stop-color="#21439a"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#abcfff"/><stop offset=".65" stop-color="#4a83ed"/><stop offset="1" stop-color="#2b57b9"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#69aeff" stop-opacity="0"/><stop offset=".5" stop-color="#71d8ff"/><stop offset="1" stop-color="#538fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#6ebaff" stop-opacity=".7"/><stop offset="1" stop-color="#7fcaff" stop-opacity="0"/></linearGradient>
+ <path id="route" d="M513 76 C572 76 570 49 616 49 S667 76 714 76"/>
+ <style>
+ :root{--fg:#162a50;--sub:#425c81;--paper:#f2f7ff;--border:#7196d2;--ink:#4876bc;--t:6.5s}
+ @media(prefers-color-scheme:dark){:root{--fg:#edf4ff;--sub:#a4bfdf;--paper:#14233b;--border:#759fe1;--ink:#97c4ff}}
+ .paper{fill:var(--paper);stroke:var(--border)}.fold{fill:#649cff;fill-opacity:.2;stroke:var(--border)}.type{stroke:var(--ink)}
+ .stream{fill:none;stroke:var(--border);stroke-width:1.3;opacity:.38}
+ .trace{stroke:#588ff7;stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:29 220;animation:transfer var(--t) ease-in-out infinite}
+ .two{animation-delay:.14s}.three{animation-delay:.28s}
+ @keyframes transfer{0%,19%{stroke-dashoffset:32;opacity:0}23%,57%{opacity:1}62%,100%{stroke-dashoffset:-218;opacity:0}}
+ .scan{animation:scan var(--t) ease-in-out infinite}
+ @keyframes scan{0%,5%{opacity:0;transform:translateY(-5px)}10%,23%{opacity:1}31%,100%{opacity:0;transform:translateY(88px)}}
+ .flip{animation:flip var(--t) linear infinite}
+ @keyframes flip{0%,21%{opacity:0;transform:translate(468px,76px) scale(1)}
+ 24%{opacity:.9;transform:translate(472px,72px) scale(.95) rotate(-4deg)}
+ 29%{opacity:1;transform:translate(503px,60px) scale(.78,.86) rotate(-12deg)}
+ 36%{transform:translate(570px,49px) skewY(-14deg) scale(.51,.75)}
+ 40%{transform:translate(612px,48px) skewY(-21deg) scale(.04,.78)}
+ 44%{transform:translate(654px,49px) skewY(14deg) scale(.51,.75)}
+ 51%{transform:translate(718px,60px) scale(.78,.86) rotate(12deg)}
+ 56%{opacity:.97;transform:translate(747px,72px) scale(.95) rotate(4deg)}
+ 59%,100%{opacity:0;transform:translate(751px,76px) scale(1)}}
+ .print{transform-origin:15px 20px;animation:print var(--t) ease-in-out infinite}
+ @keyframes print{0%,12%,69%,100%{opacity:1;transform:scaleX(1)}27%,56%{opacity:.12;transform:scaleX(.2)}}
+ .stamp{transform-origin:28px 82px;animation:stamp var(--t) ease-in-out infinite}
+ @keyframes stamp{0%,60%,74%,100%{transform:scale(1)}65%{transform:scale(1.14)}69%{transform:scale(.97)}}
+ .ring{transform-origin:751px 75px;animation:echo var(--t) ease-out infinite}
+ @keyframes echo{0%,59%{transform:scale(.76);opacity:0}61%{opacity:.65}73%,100%{transform:scale(1.32);opacity:0}}
+ .top{animation:lift var(--t) ease-in-out infinite}
+ @keyframes lift{0%,12%,54%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+ @media(prefers-reduced-motion:reduce){*{animation:none!important}.fx{display:none}}
+ </style>
+</defs>
+<g transform="translate(5 35)" stroke-linejoin="round">
+ <path d="M3 56L42 35 81 56 42 78Z" fill="url(#tag)"/>
+ <path d="M3 41L42 20 81 41 42 63Z" fill="url(#edge)"/>
+ <g class="top"><path d="M3 26L42 5 81 26 42 48Z" fill="url(#edge)"/><path d="M3 26L42 5 57 13 18 34Z" fill="#a9cdff"/><path d="M18 34L57 13 65 18 27 39Z" fill="#dcedff"/></g>
+</g>
+<g font-family="'Segoe UI',Arial,sans-serif">
+ <text x="111" y="76" fill="var(--fg)" font-size="51" letter-spacing="-1.8" font-weight="700">Ream</text>
+ <text x="113" y="111" fill="var(--sub)" font-size="22">DOCX to PDF in Rust</text>
+</g>
+<g class="stream"><use href="#route"/><use href="#route" transform="translate(0 152) scale(1 -1)"/><path d="M513 76H707M698 69L706 76 698 83"/></g>
+<g class="fx">
+ <use href="#route" class="trace"/>
+ <path d="M513 76H707" class="trace two"/>
+ <use href="#route" transform="translate(0 152) scale(1 -1)" class="trace three"/>
+ <rect class="ring" x="712" y="25" rx="9" width="78" height="101" fill="none" stroke="#649aff" stroke-width="2"/>
+</g>
+<g transform="translate(429 25)">
+  <path d="M6 0H55L78 23V95Q78 101 72 101H6Q0 101 0 95V6Q0 0 6 0Z" class="paper" stroke-width="1.8"/>
+  <path d="M55 0V17Q55 23 61 23H78" class="fold" stroke-width="1.8"/>
+  <g class="src"><path d="M15 28H43M15 39H63M15 49H54M15 59H62" stroke-width="3.2" stroke-linecap="round" class="type" fill="none"/></g>
+  <g class="doc">
+   <rect x="-6" y="70" width="67" height="25" rx="4" fill="url(#tag)"/>
+   <text x="27.5" y="88.2" text-anchor="middle" font-family="Consolas,monospace" font-weight="bold" font-size="17" fill="white">DOCX</text>
   </g>
-  <g opacity="0">
-    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.58;0.94;1" dur="10s" repeatCount="indefinite"/>
-    <text x="8" y="124" class="l2" font-family="Consolas, monospace" font-size="20" font-weight="700">Pure Rust  ·  Single binary</text>
+ </g>
+<g transform="translate(712 25)">
+  <path d="M6 0H55L78 23V95Q78 101 72 101H6Q0 101 0 95V6Q0 0 6 0Z" class="paper" stroke-width="1.8"/>
+  <path d="M55 0V17Q55 23 61 23H78" class="fold" stroke-width="1.8"/>
+  <g class="print"><path d="M15 28H43M15 39H63M15 49H54M15 59H62" stroke-width="3.2" stroke-linecap="round" class="type" fill="none"/></g>
+  <g class="stamp">
+   <rect x="-6" y="70" width="67" height="25" rx="4" fill="url(#tag)"/>
+   <text x="27.5" y="88.2" text-anchor="middle" font-family="Consolas,monospace" font-weight="bold" font-size="17" fill="white">PDF</text>
   </g>
-
-  <!-- conversion pipeline -->
-  <line x1="628" y1="82" x2="1040" y2="82" class="track-line" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="5 7"/>
-
-  <!-- DOCX icon (transparent body) -->
-  <g transform="translate(572 28)">
-    <path d="M0,0 H52 L74,22 V102 H0 Z" fill="none" class="muted-stroke" stroke-width="2"/>
-    <path d="M52,0 V22 H74" fill="none" class="muted-stroke" stroke-width="2"/>
-    <line x1="14" y1="34" x2="58" y2="34" class="doc-line" stroke-width="3"/>
-    <line x1="14" y1="46" x2="58" y2="46" class="doc-line" stroke-width="3"/>
-    <rect x="10" y="68" width="56" height="24" rx="4" fill="#2563eb"/>
-    <text x="38" y="85" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="12" font-weight="700">DOCX</text>
-  </g>
-
-  <!-- moving packets -->
-  <g opacity="0">
-    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.6s" repeatCount="indefinite"/>
-    <animateTransform attributeName="transform" type="translate" values="662 73;662 73;988 73;988 73" keyTimes="0;0.08;0.9;1" dur="2.6s" repeatCount="indefinite"/>
-    <rect x="-11" y="-11" width="22" height="22" rx="4" fill="#3b82f6"/>
-  </g>
-  <g opacity="0">
-    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.6s" begin="0.85s" repeatCount="indefinite"/>
-    <animateTransform attributeName="transform" type="translate" values="662 89;662 89;988 89;988 89" keyTimes="0;0.08;0.9;1" dur="2.6s" begin="0.85s" repeatCount="indefinite"/>
-    <rect x="-9" y="-9" width="18" height="18" rx="4" fill="#60a5fa"/>
-  </g>
-
-  <!-- processing ring -->
-  <circle cx="828" cy="82" r="34" class="ring-bg" stroke-width="2"/>
-  <circle cx="828" cy="82" r="34" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="60 160">
-    <animateTransform attributeName="transform" type="rotate" from="0 828 82" to="360 828 82" dur="2s" repeatCount="indefinite"/>
-  </circle>
-  <text x="828" y="87" text-anchor="middle" class="ring-txt" font-family="Consolas, monospace" font-size="13" font-weight="700">RS</text>
-
-  <!-- PDF icon (transparent body) -->
-  <g transform="translate(1002 28)">
-    <path d="M0,0 H52 L74,22 V102 H0 Z" class="pdf-icon-bg" stroke-width="2"/>
-    <path d="M52,0 V22 H74" fill="none" class="pdf-icon-bg" stroke-width="2"/>
-    <rect x="10" y="62" width="56" height="28" rx="4" fill="#2563eb"/>
-    <text x="38" y="81" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="13" font-weight="700">PDF</text>
-  </g>
-
-  <!-- progress bar -->
-  <rect x="628" y="146" width="448" height="5" rx="2.5" fill="#3b82f6" opacity="0.18"/>
-  <rect x="628" y="146" width="0" height="5" rx="2.5" fill="url(#bar)">
-    <animate attributeName="width" values="0;448;448" keyTimes="0;0.85;1" dur="2.6s" repeatCount="indefinite"/>
-  </rect>
+ </g>
+<g class="fx scan"><rect x="429" y="7" width="78" height="30" fill="url(#shine)"/><rect x="411" y="36" width="114" height="3.4" fill="url(#beam)"/></g>
+<g class="fx flip">
+ <path d="M-37-49H16L37-28V49H-37Z" fill="#eaf3ff" stroke="#699aee" stroke-width="2"/>
+ <path d="M16-49V-28H37" fill="#9ac0ff"/>
+ <path d="M-22-16H1M-22-4H22M-22 6H13M-22 16H22M-22 26H5" fill="none" stroke="#5085dd" stroke-width="3.2" stroke-linecap="round"/>
+</g>
 </svg>
