@@ -48,8 +48,8 @@
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@81505c216d89760ebae07ef3dfe24eb435444d1b/github-contribution-grid-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@81505c216d89760ebae07ef3dfe24eb435444d1b/github-contribution-grid-snake.svg" />
-    <img alt="Contribution snake" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@81505c216d89760ebae07ef3dfe24eb435444d1b/github-contribution-grid-snake.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@962e9d14018cd64c7dddfa28d7f617fe8ddb6554/github-contribution-grid-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@962e9d14018cd64c7dddfa28d7f617fe8ddb6554/github-contribution-grid-snake.svg" />
+    <img alt="Contribution snake" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@962e9d14018cd64c7dddfa28d7f617fe8ddb6554/github-contribution-grid-snake.svg" width="100%" />
   </picture>
 </div>
