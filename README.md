@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/kid-ran-banner-live.svg" width="100%" alt="Kaito Kid and Ran Mouri moonlight banner" />
+<img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@0f04bb3a1a3c9fa28d0db3096b7bf8559555d3f2/assets/kid-ran-banner-live.svg" width="100%" alt="Kaito Kid and Ran Mouri moonlight banner" />
 
 <p>
   <a href="#en"><b>English</b></a> &nbsp;·&nbsp; <a href="#zh">简体中文</a>
@@ -8,7 +8,7 @@
 
 </div>
 
-<img align="right" width="280" src="./assets/kid-ran-portrait-live.svg" alt="Kaito Kid and Ran Mouri" />
+<img align="right" width="280" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@0f04bb3a1a3c9fa28d0db3096b7bf8559555d3f2/assets/kid-ran-portrait-live.svg" alt="Kaito Kid and Ran Mouri" />
 
 <a id="en"></a>
 
@@ -36,7 +36,7 @@
 
 <div align="center">
   <a href="https://github.com/tanlei888/ream">
-    <img src="./assets/project-ream-live.svg" width="100%" alt="Ream - animated DOCX to PDF conversion" />
+    <img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@0f04bb3a1a3c9fa28d0db3096b7bf8559555d3f2/assets/project-ream-live.svg" width="100%" alt="Ream - animated DOCX to PDF conversion" />
   </a>
 </div>
 
