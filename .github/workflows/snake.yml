@@ -29,3 +29,9 @@ jobs:
           build_dir: dist
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Purge jsDelivr cache for snake SVGs
+        run: |
+          curl -sL "https://purge.jsdelivr.net/gh/tanlei888/tanlei888@output/github-contribution-grid-snake.svg" || true
+          curl -sL "https://purge.jsdelivr.net/gh/tanlei888/tanlei888@output/github-contribution-grid-snake-dark.svg" || true
+
