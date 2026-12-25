@@ -21,7 +21,7 @@ Right now I’m working on [**Ream**](https://github.com/tanlei888/ream), a Word
 
 ### Tools I use
 
-<img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" width="396" alt="Python, JavaScript, HTML, CSS, Rust, Git, GitHub, VS Code and Linux" />
+<img src="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=7" width="350" alt="Python, JavaScript, TypeScript, Rust, Go, PHP, Swift, HTML, CSS, Node.js, Git, GitHub, VS Code and Linux" />
 
 ### Contributions
 
