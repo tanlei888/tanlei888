@@ -25,18 +25,24 @@ LEVEL_MAP = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTI
 
 THEMES = {
     "dist/github-contribution-grid-snake.svg": {
-        "levels": ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
-        "empty": "#ebedf0",
-        "stroke": "rgba(15,23,42,0.06)",
-        "head_rgb": (30, 58, 138), "tail_rgb": (59, 130, 246),
+        "levels": ["#ebeef3", "#b2d7ff", "#7cc2ff", "#3ea6ff", "#1d8cf8"],
+        "empty": "#ebeef3",
+        "stroke": "rgba(29,140,248,0.08)",
+        "head_rgb": (30, 64, 175), "tail_rgb": (37, 99, 235),
     },
     "dist/github-contribution-grid-snake-dark.svg": {
-        "levels": ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
-        "empty": "#161b22",
-        "stroke": "rgba(148,163,184,0.08)",
-        "head_rgb": (219, 234, 254), "tail_rgb": (59, 130, 246),
+        "levels": ["#182130", "#174073", "#1f5aa8", "#2b7de9", "#59adff"],
+        "empty": "#182130",
+        "stroke": "rgba(115,194,255,0.10)",
+        "head_rgb": (240, 249, 255), "tail_rgb": (125, 211, 252),
     },
 }
+
+
+def pct_str(u, M):
+    """Exact rational floor to 8 decimals of (u * 100 / M), so keyframe boundary never rounds later than step time."""
+    scaled = (u * 10000000000) // M
+    return f"{scaled // 100000000}.{scaled % 100000000:08d}"
 
 L0 = 3
 L_MAX = 24
@@ -393,7 +399,7 @@ def build_svg(grid, out_path, theme):
     t_rules = []
     for u in range(M + 1):
         px, py = P[u % M]
-        t_rules.append(f"{round(u * 100.0 / M, 6):.6f}%{{transform:translate({px * 16}px,{py * 16}px)}}")
+        t_rules.append(f"{pct_str(u, M)}%{{transform:translate({px * 16}px,{py * 16}px)}}")
     css.append(f"@keyframes track{{{''.join(t_rules)}}}")
 
     rects = []
@@ -412,8 +418,8 @@ def build_svg(grid, out_path, theme):
             if c in t_first:
                 e = t_first[c]
                 assert e > 0
-                p_e = round(e * 100.0 / M, 6)
-                kf_str = f"0%{{opacity:1}}{p_e:.6f}%{{opacity:0}}100%{{opacity:0}}"
+                p_e_str = pct_str(e, M)
+                kf_str = f"0%{{opacity:1}}{p_e_str}%{{opacity:0}}100%{{opacity:0}}"
             else:
                 kf_str = "0%{opacity:1}100%{opacity:1}"
             name = f"g{x}_{y}"
@@ -446,7 +452,7 @@ def build_svg(grid, out_path, theme):
                 if v != vp:
                     okf.append((u, v))
             okf.append((M, 1 if j < Ls[M] else 0))
-            orules = "".join(f"{round(u * 100.0 / M, 6):.6f}%{{opacity:{v}}}" for u, v in okf)
+            orules = "".join(f"{pct_str(u, M)}%{{opacity:{v}}}" for u, v in okf)
             oname = f"o{j}"
             css.append(f"@keyframes {oname}{{{orules}}}")
             op_style = (
