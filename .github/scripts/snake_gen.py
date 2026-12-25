@@ -6,6 +6,7 @@ import json
 import os
 import random
 import urllib.request
+from functools import lru_cache
 
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
 LOGIN = os.environ.get("SNAKE_USER", "tanlei888")
@@ -56,6 +57,111 @@ def fetch_weeks():
     return data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
 
 
+@lru_cache(maxsize=None)
+def column_options(pairs, height):
+    # Unfinished paths end on the left of this column. Each even subset of
+    # rows defines non-overlapping vertical segments via consecutive pairs.
+    incoming = {a: b for a, b in pairs}
+    incoming.update({b: a for a, b in pairs})
+    left = sum(1 << y for y in incoming)
+    moves = []
+    for turns in range(1 << height):
+        if turns.bit_count() % 2:
+            continue
+        rows = [y for y in range(height) if turns & (1 << y)]
+        spans = tuple(zip(rows[::2], rows[1::2]))
+        inside = sum(1 << y for a, b in spans for y in range(a + 1, b))
+        if inside & left:
+            continue  # A vertical interior cannot also take a horizontal edge.
+        ends = incoming.copy()
+        loops = 0
+        for a, b in spans:
+            u, v = ends.pop(a, a), ends.pop(b, b)
+            if u == b:
+                loops += 1
+            else:
+                ends[u], ends[v] = v, u
+        if loops and (ends or loops > 1):
+            continue
+        next_pairs = tuple(sorted((u, v) for u, v in ends.items() if u < v))
+        covered = left | turns | inside
+        tight = sum(b == a + 1 for a, b in spans)
+        moves.append((next_pairs, covered, turns, tight, spans))
+    return tuple(moves)
+
+
+def choose_columns(grid, avoid=()):
+    """Plan one connected loop. A bit in a column mask represents one day."""
+    height, width = len(grid), len(grid[0])
+    # Retain a low-cost partial route for each pairing of exposed endpoints.
+    states = {(): (0, 0, [])}
+    for x in range(width):
+        food = sum(1 << y for y in range(height) if grid[y][x])
+        repeated = avoid[x][0] if avoid else 0
+        updated = {}
+        for pairs, (cost, prev, history) in states.items():
+            for nxt, covered, turns, tight, spans in column_options(pairs, height):
+                # Never leave food behind or close a loop before the last column.
+                if food & ~covered or (not nxt) != (x == width - 1):
+                    continue
+                # Favor direct routes, particularly avoiding one-step switchbacks.
+                # On the second pass prefer turning at different cells.
+                score = (cost + covered.bit_count() + 1.25 * turns.bit_count()
+                         + 3 * (tight + (turns & prev).bit_count())
+                         + (turns & repeated).bit_count())
+                if nxt not in updated or score < updated[nxt][0]:
+                    updated[nxt] = (score, turns, history + [(turns, spans)])
+        states = updated
+    return states[()][2] if states else []
+
+
+def trace_loop(columns):
+    """Reconstruct the two neighbours of each visited cell and follow the loop."""
+    edges = {}
+
+    def join(a, b):
+        edges.setdefault(a, []).append(b)
+        edges.setdefault(b, []).append(a)
+
+    right = set()
+    for x, (_, spans) in enumerate(columns):
+        for a, b in spans:
+            for y in range(a, b):
+                join((x, y), (x, y + 1))
+            # A turn starts or ends a horizontal run.
+            right.symmetric_difference_update((a, b))
+        for y in sorted(right):
+            join((x, y), (x + 1, y))
+
+    path = [next(iter(edges))]
+    while len(path) < len(edges):
+        a, b = edges[path[-1]]
+        path.append(b if len(path) > 1 and a == path[-2] else a)
+    return path
+
+
+def alternate(first, second, grid):
+    """Splice loops at a shared edge only if both joins clear the tail and food timers."""
+    gap = REST_STEPS + FADE_STEPS + 1
+
+    def safe(a, b):
+        previous = {p: i for i, p in enumerate(a[-gap:], -gap)}
+        return all(i - previous.get((x, y), -gap) >= (gap if grid[y][x] else L_MAX)
+                   for i, (x, y) in enumerate(b[:gap]))
+
+    for other in (second, second[::-1]):
+        indices = {p: i for i, p in enumerate(other)}
+        for i, p in enumerate(first):
+            j = indices.get(p)
+            if j is None or first[i-1] != other[j-1]:
+                continue
+            a = first[i:] + first[:i]
+            b = other[j:] + other[:j]
+            if safe(a, b) and safe(b, a):
+                return a + b
+    return first
+
+
 def sweep(width, height, seams, skip):
     """Join two-column loops at different heights, returning along the other side."""
     upper, lower = [], []
@@ -76,8 +182,8 @@ def sweep(width, height, seams, skip):
     return upper + lower[::-1]
 
 
-def plan_cycle(grid):
-    """Cover every active day, including on a fully occupied odd-by-odd board."""
+def fallback_sweep(grid):
+    """Handle dense boards where a single simple loop cannot cover every active day."""
     width, height = len(grid[0]), len(grid)
     # Vary the turns without changing the route randomly on each daily rebuild.
     rng = random.Random(4242)
@@ -101,14 +207,32 @@ def plan_cycle(grid):
         path.extend(sweep(width, height, seams, skip))
     if mirror:
         path = [(width - 1 - x, y) for x, y in path]
+    return path
+
+
+def plan_cycle(grid):
+    first = choose_columns(grid)
+    if first:
+        path = trace_loop(first)
+        second = choose_columns(grid, avoid=first)
+        if second and second != first:
+            path = alternate(path, trace_loop(second), grid)
+    else:
+        path = fallback_sweep(grid)
 
     # Prefer a short approach to the first bite. Empty and full grids also loop.
     def active(step):
         x, y = path[step % len(path)]
         return bool(grid[y][x])
 
-    start = next((i for i in range(len(path)) if active(i + 2)
-                  and not any(active(t) for t in range(i - L0 + 1, i + 2))), 0)
+    # Open on a run with forward progress and several early bites.
+    def opening_score(i):
+        advance = path[(i + L_MAX) % len(path)][0] - path[i][0]
+        return advance + sum(active(i + j) for j in range(L_MAX))
+
+    starts = (i for i in range(len(path)) if active(i + 2)
+              and not any(active(t) for t in range(i - L0 + 1, i + 2)))
+    start = max(starts, key=opening_score, default=0)
     path = path[start:] + path[:start]
     visits = {}
     for i, (x, y) in enumerate(path):
