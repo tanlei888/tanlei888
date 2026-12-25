@@ -28,13 +28,13 @@ THEMES = {
         "levels": ["#ebeef3", "#b2d7ff", "#7cc2ff", "#3ea6ff", "#1d8cf8"],
         "empty": "#ebeef3",
         "stroke": "rgba(29,140,248,0.08)",
-        "head_rgb": (30, 64, 175), "tail_rgb": (37, 99, 235),
+        "head_rgb": (23, 37, 84), "tail_rgb": (37, 99, 235),
     },
     "dist/github-contribution-grid-snake-dark.svg": {
         "levels": ["#182130", "#174073", "#1f5aa8", "#2b7de9", "#59adff"],
         "empty": "#182130",
         "stroke": "rgba(115,194,255,0.10)",
-        "head_rgb": (240, 249, 255), "tail_rgb": (125, 211, 252),
+        "head_rgb": (147, 197, 253), "tail_rgb": (59, 130, 246),
     },
 }
 
