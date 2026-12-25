@@ -22,7 +22,7 @@ Right now I’m working on [**Ream**](https://github.com/tanlei888/ream), a Word
 ### Tools I use
 
 <picture>
-  <source media="(max-width: 520px)" srcset="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=7" />
+  <source media="(max-width: 520px)" srcset="https://skillicons.dev/icons?i=python%2Cjavascript%2Cts%2Crust%2Cgo%2Cphp%2Cswift%2Chtml%2Ccss%2Cnodejs%2Cgit%2Cgithub%2Cvscode%2Clinux&theme=dark&perline=7" />
   <img src="https://skillicons.dev/icons?i=python,javascript,ts,rust,go,php,swift,html,css,nodejs,git,github,vscode,linux&theme=dark&perline=14" width="707" alt="Python, JavaScript, TypeScript, Rust, Go, PHP, Swift, HTML, CSS, Node.js, Git, GitHub, VS Code and Linux" />
 </picture>
 
