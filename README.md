@@ -1,55 +1,32 @@
-<div align="center">
+<img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@448cdd74ec4be910676eb24b6d2092380d4009ab/assets/kid-ran-banner-live.svg" width="100%" alt="Tan Lei · @tanlei888" />
 
-<img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@0f04bb3a1a3c9fa28d0db3096b7bf8559555d3f2/assets/kid-ran-banner-live.svg" width="100%" alt="Kaito Kid and Ran Mouri moonlight banner" />
+I build small tools for everyday tasks. I also open issues and send occasional pull requests to projects I use.
 
-<p>
-  <a href="#en"><b>English</b></a> &nbsp;·&nbsp; <a href="#zh">简体中文</a>
+Right now I’m working on [**Ream**](https://github.com/tanlei888/ream), a Word (.docx) to PDF converter written mainly in Rust. My goal is to ship it as a single executable.
+
+<details>
+<summary>简体中文</summary>
+
+我喜欢写些日常用得上的小工具，偶尔也会给自己用的开源项目提 issue 或 PR。
+
+最近在做 [**Ream**](https://github.com/tanlei888/ream)，一个把 Word（.docx）文档转成 PDF 的工具，主要用 Rust 开发。我希望最终只需一个可执行文件就能运行它。
+
+</details>
+
+<p align="center">
+  <a href="https://github.com/tanlei888/ream">
+    <img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@448cdd74ec4be910676eb24b6d2092380d4009ab/assets/project-ream-live.svg" width="100%" alt="Ream — convert DOCX to PDF in Rust" />
+  </a>
 </p>
 
-</div>
+### Tools I use
 
-<img align="right" width="280" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@0f04bb3a1a3c9fa28d0db3096b7bf8559555d3f2/assets/kid-ran-portrait-live.svg" alt="Kaito Kid and Ran Mouri" />
-
-<a id="en"></a>
-
-### About Me
-
-- Currently building **Ream**, a Word (.docx) to PDF converter written mainly in Rust
-- I also like writing small, practical tools for everyday problems
-- Occasionally exploring open source projects and sending issues or PRs
-
-<a id="zh"></a>
-
-- 最近在做 Ream，一个把 Word 文档转成 PDF 的工具，目前主要用 Rust 写
-- 平时也喜欢写一些实用的小工具
-- 偶尔会看看开源项目，顺手提 issue 或 PR
-
-<br clear="all" />
-
-### Stack
-
-<div align="center">
-  <img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" alt="Tech Stack" />
-</div>
-
-### Current Project
-
-<div align="center">
-  <a href="https://github.com/tanlei888/ream">
-    <img src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@0f04bb3a1a3c9fa28d0db3096b7bf8559555d3f2/assets/project-ream-live.svg" width="100%" alt="Ream - animated DOCX to PDF conversion" />
-  </a>
-</div>
-
-[**Ream**](https://github.com/tanlei888/ream) — A Word (.docx) to PDF converter written mainly in Rust, aiming to ship as a single binary.
-
-一个把 Word（.docx）文档转成 PDF 的工具，主要用 Rust 开发，目标是单文件可执行程序。
+<img src="https://skillicons.dev/icons?i=python,javascript,html,css,rust,git,github,vscode,linux&theme=dark&perline=9" width="396" alt="Python, JavaScript, HTML, CSS, Rust, Git, GitHub, VS Code and Linux" />
 
 ### Contributions
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@5d37cd75a323fe4e27ac670ab02683e21d6af53d/github-contribution-grid-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@5d37cd75a323fe4e27ac670ab02683e21d6af53d/github-contribution-grid-snake.svg" />
-    <img alt="Contribution snake" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@5d37cd75a323fe4e27ac670ab02683e21d6af53d/github-contribution-grid-snake.svg" width="100%" />
-  </picture>
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@2eab9791bf207adcab4548e38c94a367dd6f28a4/github-contribution-grid-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@2eab9791bf207adcab4548e38c94a367dd6f28a4/github-contribution-grid-snake.svg" />
+  <img alt="A blue snake moving through my GitHub contributions" src="https://cdn.jsdelivr.net/gh/tanlei888/tanlei888@2eab9791bf207adcab4548e38c94a367dd6f28a4/github-contribution-grid-snake.svg" width="100%" />
+</picture>
